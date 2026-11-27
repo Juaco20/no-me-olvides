@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>No Me Olvides · Beta para profesionales</title>
+<title>No Me Olvides · Arte y cuidado</title>
 <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAMAAABg3Am1AAAAwFBMVEWw2Neo2d7h2ty02dis1tfj2q761OKlrbnxs+fxucahu9miqODusLfhqbV6wcmq/6rf2eL0z+Kfvd//AP/yvch/f3//f3/nt6ztrrZqtLTxvsr//wAAAP9/f793vcWhv97/AAD/f//qwL4AAADxt8b0x9P////uqrvzx9Txxtb90dyHxszzxtXxrsDyxtP/qqqox+nwsL6z5OP7vrzvxdN///+Lusan2tiu///R2NEA//+qqqq/v7/Tp7jxxtPwyOMab+N5AAAAQHRSTlNc4BEhoQzr/xGk3Qqc6P4DS5+xAWQCAhFTA8wBAQT/ZQEChwD++gH+zU/+/XT+swP6+fAJLwL+8AMMAQME/40tCM4S7gAAAzxJREFUeNqNlolyokAQhme4xFs35tx7GxoQxChExXi8/1ttzzDCoCS7f6WoaPU33c30IYMPhEvEtu/ZR/bi8fA/AO5Q2hvTqQH4b6C0RjSmjuNMWgh2bW9MTLKHqe84oX++zaMJIJp8vTYQzr5UCr8/B97B4n1uASROSZxh+RmAYG5NYqAfzqX9PL3JogGMgfE9Mga5f9H5mlDA/e4dS0B+jC728wQObcC7eOxwDBMK6b6AE9l6ntcWEytjL5hpAzzLHMYZAZ6U74fXtyeAN2BrkmWDCZztdy50fWUvkni4Bu7BXDPbZpzT6ZTEGC+AIPIyXh3YkYPy/zWTMfWhW9n70W1IVDhrbhk7AjkDyyJgqAOHmxzovizLxq8GEYa5Ne5h4C0WnwDS6R09iNhS2kBAEJTEvC0kVS54wB3VBdsWWAO+e5O0OPkcRa4hPh4oB8pisAgWIigCsmsPCPm0LIPwFD0C2JxvjScvUEmkd0bmZoh3tYfIn6u6oZLu5mBybj2uAgpKEE91qyjACH1dXjejG7SGi0C+1y7YsyRJovxOFRywSWWq3v3qTxzzjjif/p4GIg8KIUzcspdY0jCX6o3i+BhIVffnz8NI+lAevIY2o3hTEqsKICXgEuCKbqxt5bHHH3HcqQGNQPGWHA1YlZF0yMVwWAEVEcGSLeHk1DEFSh1yMQxuiNBARrknWhIKOG7iTadOWwtK1BJE4Q3R2cSdlrxPqrz7yeX6VvJMFdSti7Qsb7qRxyjppml3Nrj4OXZGm+NC1qxGTNWYqWauXUd23Ix6gbdq2Jc5qIXjImZV9wtiOIqZNg2qt6SP1ly/wwFVIcw8X8uZBqcOZDDTgSE1LINsJt7HnOSnZ3nTuodUL6pVQcOB+rDITynpFMnmZ43t06xC+w2KHSXW2Gca8ABus27tsp2xKAxEPCyv9wPCRAf8F4RfKCavHA4tCwXLPVIBXdliCDZjBXxrBVyt+8QlZeJL9kpi9jOW0oA9qIGggFws7L35+trb9Dhr23EH0RpzNXSc0KVh1KdRKDy80tAl9fsmayzdPFR6CZ1IpPAdfvKeEKeB+EXoox8nH+r6l0AttanwTQq/Iu5J+BcfezNQzH0+vgAAAABJRU5ErkJggg==">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Schoolbell&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -189,6 +189,9 @@ textarea.notes{width:100%;min-height:90px;border:1px solid var(--line);border-ra
 .upl{display:block;border:1.5px dashed var(--sage);border-radius:14px;padding:14px;text-align:center;color:var(--mute);font-size:13px;cursor:pointer;margin-top:8px}
 .upl img{max-width:100%;border-radius:10px}
 
+.ck{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.4;margin:8px 0;font-weight:400}
+.uplans{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}@media(max-width:700px){.uplans{grid-template-columns:1fr}}
+.ck input{width:17px;height:17px;flex:none;margin-top:1px;accent-color:var(--green)}
 .planbox{margin-top:12px;padding:12px;border-radius:12px;background:var(--cream);border:1px solid var(--line)}
 .demo-sw{margin-top:12px;padding:10px 4px 0;border-top:1px dashed var(--line)}
 .seg{display:flex;background:var(--cream);border-radius:9px;padding:3px;gap:2px}
@@ -676,6 +679,7 @@ const fieldsFor = id => S.user && S.user.role === "pro" ? (id.startsWith("demo-"
 let flushT = null;
 function save() { if (!S.uid || !db || !S.user) return; clearTimeout(flushT); flushT = setTimeout(flush, 350); }
 async function flush() {
+  if (S.deleting) return;
   if (!S.uid || !db || !S.user) return;
   try {
     if (S.user.role === "pro") {
@@ -706,7 +710,7 @@ document.addEventListener("focusout", () => { if (S.pendingRender) { S.pendingRe
 function stopListeners() { unsubs.forEach(u => { try { u(); } catch (e) {} }); unsubs = []; notesMap = {}; Object.keys(lastSent).forEach(k => delete lastSent[k]); }
 async function onAuth(user) {
   stopListeners();
-  S.authUser = user; S.uid = user ? user.uid : null; S.user = null; S.pro = null; S.patients = []; S.me = null; S.app = null; S.needsProfile = false;
+  S.authUser = user; S.deleting = false; S.uid = user ? user.uid : null; S.user = null; S.pro = null; S.patients = []; S.me = null; S.app = null; S.needsProfile = false;
   if (!user) { S.loading = false; render(); return; }
   if (S.registering) return;
   S.loading = true; render();
@@ -734,8 +738,9 @@ async function loadSession(uid, profile) {
       S.patients = list; S.loading = false; liveRender();
     }, e => { console.error(e); S.loading = false; render(); }));
   } else {
-    const ps = await F.getDoc(F.doc(db, "pros", profile.proId));
-    S.pro = {id: profile.proId, ...ps.data()};
+    let pd = null;
+    if (profile.proId && profile.proId !== NMO_HOME) { try { const ps = await F.getDoc(F.doc(db, "pros", profile.proId)); if (ps.exists()) pd = ps.data(); } catch (e) { console.warn(e); } }
+    S.pro = pd ? {id: profile.proId, ...pd} : {id: profile.proId || NMO_HOME, name: "", code: "", none: true};
     const ap = await F.getDoc(F.doc(db, "users", uid, "private", "app"));
     S.app = fromRemoteApp(ap.exists() ? ap.data() : null);
     lastSent["app"] = stable(toRemoteApp(S.app));
@@ -762,21 +767,26 @@ async function uniqueCode(name) {
   }
   return "NMO-" + Date.now().toString(36).toUpperCase().slice(-5);
 }
+const NMO_HOME = "nmo";
+const hasPro = () => !!(S.pro && !S.pro.none && S.pro.name);
+const proFirst = () => hasPro() ? firstName(S.pro.name) : "";
+const myPlan = () => (S.user && S.user.plan) || "gratis";
+const planName = k => (UPLANS.find(x => x.k === k) || UPLANS[0]).n;
 async function createProfile(uid, d) {
   if (d.role === "pro") {
     const code = await uniqueCode(d.name);
     await F.setDoc(F.doc(db, "pros", uid), {name: (d.prof ? d.prof + " " : "") + d.name, place: (d.centro || (d.prof ? "Consulta particular" : "Centro de salud")) + (d.comuna && d.centro !== "Atención online" ? " · " + d.comuna : ""), region: d.region || "", comuna: d.comuna || "", centro: d.centro || "", code, plan: "gratis", createdDay: TODAYN});
     await F.setDoc(F.doc(db, "codes", code), {proId: uid});
-    const profile = {role: "pro", name: d.name, email: d.email};
+    const profile = {role: "pro", name: d.name, email: d.email, consent: d.consent};
     await F.setDoc(F.doc(db, "users", uid), profile);
     return {profile, msg: `Cuenta creada. Tu código para invitar usuarios es ${code}.`};
   } else {
     const p = {id: uid, name: shortName(d.name), age: "", color: COLORS[Math.floor(Math.random() * COLORS.length)], obj: "Por definir", since: `${MESES[TODAY.getMonth()]} ${TODAY.getFullYear()}`, next: "Por agendar", mood: Array(14).fill(null), emos: {}, assigned: [], done: [], notes: "", lastActive: 0, sos: false};
     await F.setDoc(F.doc(db, "pros", d.proId, "patients", uid), toRemote(p));
-    const profile = {role: "pac", name: d.name, email: d.email, proId: d.proId};
+    const profile = {role: "pac", name: d.name, email: d.email, proId: d.proId, plan: "gratis", newsletter: !!d.news, consent: d.consent};
     await F.setDoc(F.doc(db, "users", uid), profile);
     await F.setDoc(F.doc(db, "users", uid, "private", "app"), toRemoteApp(defaultApp()));
-    return {profile, msg: `Cuenta creada y vinculada a ${d.proName}.`};
+    return {profile, msg: d.proId === NMO_HOME ? "¡Bienvenido/a a No Me Olvides!" : `Cuenta creada y vinculada a ${d.proName}.`};
   }
 }
 async function findCode(code) {
@@ -806,7 +816,7 @@ function renderNav() {
   $("#nav").innerHTML = `<div class="tabs">${tabs.map(([k, l]) => `<button class="${S.view === k ? "on" : ""}" onclick="go('${k}')">${l}</button>`).join("")}</div>` +
     (u ? `<div class="user"><span class="av" style="width:32px;height:32px;font-size:12px;background:var(--green)">${initials(u.name)}</span><span class="uname">${esc(u.name)}<small>${u.role === "pro" ? "Profesional" : "Usuario"}</small></span><button class="reset" onclick="logout()">Cerrar sesión</button></div>`
      : S.authUser ? `<button class="reset" onclick="logout()">Cerrar sesión</button>`
-     : `<button class="reset nav-centros" onclick="lpScroll('#lp-pros')">Para profesionales</button><button class="reset" onclick="go('ingresar')">Ingresar</button><button class="btn sm" onclick="go('registro')">Crear cuenta</button>`);
+     : `<button class="reset nav-centros" onclick="lpScroll('#lp-pros')">Trabaja con nosotros</button><button class="reset" onclick="go('ingresar')">Ingresar</button><button class="btn sm" onclick="go('registro')">Crear cuenta</button>`);
 }
 const DEMO_NOTE = `<div class="demo-warn"><b>Beta académica.</b> Usa solo datos de prueba: no ingreses información real de usuarios.</div>`;
 const GBTN = label => `<button class="gbtn" type="button" onclick="googleLogin()"><img class="glogo" src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="" width="18" height="18">${label}</button>`;
@@ -873,12 +883,17 @@ function roleFields(r, prefix) {
         <label>Lugar de atención</label><select class="field" id="${prefix}-centro" required disabled onchange="toggleOtro('${prefix}')"><option value="">Primero elige una comuna</option></select>
         <div id="${prefix}-otro-wrap" class="hidden"><label>Nombre del centro</label><input class="field" id="${prefix}-otro" placeholder="Ej: Centro Psicológico Los Aromos" autocomplete="off"></div>
         <div class="tiny muted" style="margin:-6px 0 10px">Centros de salud vigentes según el registro oficial del Minsal (DEIS).</div>` : `
-        <label>Código de tu profesional</label><input class="field" id="${prefix}-code" required placeholder="Ej: NMO-CF24" style="text-transform:uppercase" autocomplete="off">
-        <div class="tiny muted" style="margin:-6px 0 10px">Te lo entrega tu psicólogo/a o tu centro de salud.</div>`;
+        <label>Código de tu psicólogo/a (opcional)</label><input class="field" id="${prefix}-code" placeholder="Ej: NMO-CF24" style="text-transform:uppercase" autocomplete="off">
+        <div class="tiny muted" style="margin:-6px 0 10px">Si alguien te recomendó No Me Olvides con un código, ingrésalo para vincularte. Si no, déjalo en blanco.</div>`;
 }
-function roleSeg(r) { return `<div class="seg" style="margin:16px 0 4px"><button type="button" class="${r.role === "pro" ? "on" : ""}" onclick="S.reg.role='pro';render()">Soy profesional o centro</button><button type="button" class="${r.role === "pac" ? "on" : ""}" onclick="S.reg.role='pac';render()">Soy usuario</button></div>`; }
+function roleSeg(r) { return `<div class="seg" style="margin:16px 0 4px"><button type="button" class="${r.role === "pac" ? "on" : ""}" onclick="S.reg.role='pac';render()">Quiero usar No Me Olvides</button><button type="button" class="${r.role === "pro" ? "on" : ""}" onclick="S.reg.role='pro';render()">Soy profesional aliado</button></div>`; }
+function consentFields(prefix, role) {
+  return `<label class="ck"><input type="checkbox" id="${prefix}-adult" required> Tengo 18 años o más.</label>
+        <label class="ck"><input type="checkbox" id="${prefix}-ok" required> Acepto el <a href="#" onclick="event.preventDefault();termsModal()">alcance, los términos y la privacidad</a>${role === "pac" ? " y doy mi consentimiento para guardar cómo me siento y lo que creo. Entiendo que No Me Olvides no es terapia" : ". Entiendo que No Me Olvides es un espacio no clínico y que mis usuarios deciden qué me comparten"}.</label>
+        ${role === "pac" ? `<label class="ck"><input type="checkbox" id="${prefix}-news"> Quiero recibir el newsletter semanal (opcional).</label>` : ""}`;
+}
 function vRegistro() {
-  const r = S.reg || (S.reg = {role: "pro"});
+  const r = S.reg || (S.reg = {role: "pac"});
   return `<div class="auth">
     <div class="card auth-card" style="max-width:480px">
       <div style="text-align:center"><h2 style="font-size:26px">Crear cuenta</h2><p class="muted tiny" style="margin:4px 0 0">Elige cómo vas a usar No Me Olvides.</p></div>
@@ -890,6 +905,7 @@ function vRegistro() {
         ${roleFields(r, "rg")}
         <label>Correo</label><input class="field" id="rg-email" type="email" required autocomplete="email">
         <label>Contraseña</label><input class="field" id="rg-pass" type="password" minlength="6" required placeholder="Mínimo 6 caracteres" autocomplete="new-password">
+        ${consentFields("rg", r.role)}
         <div id="rg-err" class="err"></div>
         <button class="btn" style="width:100%" type="submit">Crear cuenta</button>
       </form>
@@ -899,7 +915,7 @@ function vRegistro() {
   </div>`;
 }
 function vPerfil() {
-  const r = S.reg || (S.reg = {role: "pro"});
+  const r = S.reg || (S.reg = {role: "pac"});
   const a = S.authUser || {};
   return `<div class="auth">
     <div class="card auth-card" style="max-width:480px">
@@ -908,6 +924,7 @@ function vPerfil() {
       <form onsubmit="event.preventDefault();doCompleteProfile()">
         <label>Nombre y apellido</label><input class="field" id="pf-name" required value="${esc(a.displayName || "")}" autocomplete="name">
         ${roleFields(r, "pf")}
+        ${consentFields("pf", r.role)}
         <div id="pf-err" class="err"></div>
         <button class="btn" style="width:100%" type="submit">Continuar</button>
       </form>
@@ -920,10 +937,16 @@ async function collectRole(prefix, errEl) {
   if (d.role === "pro") { d.prof = $(`#${prefix}-prof`).value; const ri = $(`#${prefix}-region`).value; d.region = ri === "" ? "" : REGIONES[ri][0]; d.comuna = $(`#${prefix}-comuna`).value; const cv = $(`#${prefix}-centro`).value; d.centro = cv === "__particular" ? "Consulta particular" : cv === "__online" ? "Atención online" : cv === "__otro" ? $(`#${prefix}-otro`).value.trim() : cv; }
   else {
     const code = $(`#${prefix}-code`).value.trim().toUpperCase();
-    const found = await findCode(code);
-    if (!found) { errEl.textContent = "No encontramos ese código. Revísalo con tu profesional."; return null; }
-    Object.assign(d, found);
+    if (code) {
+      const found = await findCode(code);
+      if (!found) { errEl.textContent = "No encontramos ese código. Revísalo o déjalo en blanco."; return null; }
+      Object.assign(d, found);
+    } else Object.assign(d, {proId: NMO_HOME, proName: ""});
+    d.news = !!($(`#${prefix}-news`) || {}).checked;
   }
+  if (!$(`#${prefix}-adult`).checked) { errEl.textContent = "No Me Olvides es para personas mayores de 18 años."; return null; }
+  if (!$(`#${prefix}-ok`).checked) { errEl.textContent = "Necesitamos que aceptes los términos y la privacidad para crear tu cuenta."; return null; }
+  d.consent = new Date().toISOString();
   return d;
 }
 async function doRegister() {
@@ -1043,8 +1066,9 @@ const logoImg = h => `<img src="${LOGO}" alt="No Me Olvides" style="height:${h}p
 /* ---------- Nomi, asistente de la landing (respuestas preparadas, sin IA) ---------- */
 const NOMI = {open: false, busy: false, msgs: [], views: ["presentacion", "ingresar", "registro"]};
 const NOMI_A = {
-  crear: ["Crear cuenta gratis", "nomiGo('registro')"],
-  planes: ["Para profesionales", "nomiScroll('#lp-pros')"],
+  crear: ["Crear cuenta gratis", "nomiGoReg('pac')"],
+  planes: ["Ver planes", "nomiScroll('#lp-planes')"],
+  crearpro: ["Unirme como aliado", "nomiGoReg('pro')"],
   colabora: ["Quiero colaborar", "nomiLead('colabora')"],
   biblio: ["Ver biblioteca", "nomiScroll('.lp-libsec')"],
   ingresar: ["Ingresar", "nomiGo('ingresar')"],
@@ -1058,77 +1082,80 @@ const NOMI_KB = [
    a: "Soy **Nomi**, la mariposa asistente de No Me Olvides. Respondo dudas sobre la plataforma con información preparada por el equipo, así que no invento nada. Si algo no lo sé, te lo digo.",
    s: ["¿Qué es No Me Olvides?", "¿Cuánto cuesta?"]},
   {id: "saludo", k: ["hola", "buenas", "buenos dias", "buenas tardes", "buenas noches", "hey", "holi"], weak: true,
-   a: "¡Hola! Cuéntame qué te gustaría saber de No Me Olvides: cómo funciona, los planes, cómo sumar a tus usuarios o qué pasa con los datos.",
-   s: ["¿Qué es No Me Olvides?", "¿Cuánto cuesta?", "¿Cómo se suman mis usuarios?"]},
+   a: "¡Hola! Cuéntame qué te gustaría saber de No Me Olvides: cómo funciona, los planes, los talleres o qué pasa con tus datos.",
+   s: ["¿Qué es No Me Olvides?", "¿Cuánto cuesta?", "¿Hay talleres presenciales?"]},
   {id: "gracias", k: ["gracias", "muchas gracias", "genial", "perfecto", "buenisimo", "excelente", "vale", "ok"], weak: true,
    a: "¡De nada! Si te quedó alguna duda, pregúntame cuando quieras. Y si quieres probarla, crear la cuenta es gratis.",
    s: ["¿Cómo empiezo?"], act: ["crear"]},
   {id: "que", k: ["que es", "de que se trata", "que hace", "para que sirve", "en que consiste", "no me olvides", "nmo", "explicame", "cuentame"],
-   a: "**No Me Olvides** es una plataforma de bienestar creativo que psicólogos, clínicas y centros de salud ofrecen a sus usuarios para acompañarlos entre sesiones. El usuario registra cada día cómo está con su “flor” y hace actividades creativas cortas. El profesional, con permiso del usuario, llega a la sesión con contexto en vez de partir desde cero.",
-   s: ["¿Cómo funciona?", "¿Qué actividades hay?", "¿Cuánto cuesta?"]},
+   a: "**No Me Olvides** es un espacio de bienestar creativo para personas que viven con estrés, ansiedad o soledad en la ciudad. Tiene un **ritual diario** corto (registras cómo está tu flor y haces una actividad de arte, escritura, lectura o música), una comunidad online y **talleres presenciales** en Santiago y Valparaíso. No es terapia: es arte y cuidado para tu día a día.",
+   s: ["¿Cómo funciona?", "¿Cuánto cuesta?", "¿Hay talleres presenciales?"], act: ["crear"]},
   {id: "como", k: ["como funciona", "como se usa", "como empiezo", "como empezar", "pasos", "como parto", "funcionamiento", "como lo uso"],
-   a: "Funciona en tres pasos. **1)** El profesional crea su cuenta gratis y recibe un código de invitación. **2)** Comparte ese código con sus usuarios, por ejemplo por WhatsApp, y ellos crean su cuenta vinculada. **3)** El usuario registra su flor y hace actividades cuando quiere; el profesional ve las tendencias que el usuario decide compartir.",
-   s: ["¿Cuánto cuesta?", "¿Qué ve el profesional?"], act: ["crear"]},
-  {id: "precio", k: ["precio", "cuesta", "cuanto", "valor", "planes", "pagar", "pago", "suscripcion", "tarifa", "cobran", "mensualidad", "costo"],
-   a: "Para los usuarios, No Me Olvides **no tiene costo**: lo ofrece su psicólogo/a o su centro de salud. Los profesionales pueden **comenzar sin costo** con sus primeros usuarios y ver las opciones para crecer desde su panel. Para clínicas y centros preparamos una propuesta a la medida del equipo.",
-   s: ["Soy psicólogo/a, ¿cómo parto?", "Tengo un centro de salud", "¿El usuario paga?"], act: ["planes"]},
-  {id: "gratis", k: ["gratis", "gratuito", "free", "sin pagar", "plan gratis", "version gratis"],
-   a: "Para el usuario es **gratis**, siempre. Y si eres profesional, puedes **comenzar sin costo** con tus primeros usuarios; las opciones para ampliar tu cupo las ves dentro de tu panel. El botón de ayuda en crisis está incluido para todos.",
-   s: ["Soy psicólogo/a, ¿cómo parto?"], act: ["crear"]},
-  {id: "pro", k: ["plan pro", "pro", "profesional independiente", "prueba de 14", "14 dias", "soy psicologo", "soy psicologa", "como parto", "soy terapeuta", "consulta particular"],
-   a: "Si eres psicólogo/a o terapeuta, crea tu **cuenta profesional**: comienzas sin costo, recibes tu código de invitación y puedes sumar a tus primeros usuarios de inmediato. Dentro de tu panel verás las opciones para ampliar tu cupo y la biblioteca completa.",
-   s: ["¿Cómo se suman mis usuarios?", "¿Qué ve el profesional?"], act: ["crear"]},
-  {id: "centro", k: ["plan centro", "clinica", "clinicas", "centro de salud", "tengo un centro", "institucion", "equipo de", "varios profesionales", "empresa", "cesfam", "hospital"],
-   a: "Para clínicas y centros preparamos una **propuesta a la medida**: panel para todo el equipo, reportes anónimos de uso y bienestar, e implementación acompañada con taller presencial. Déjanos tus datos en la sección **“¿Eres especialista en salud mental?”** y el equipo te contactará.",
-   s: ["¿Qué pasa con los datos?", "¿Cómo se suman los usuarios?"], act: ["centros"]},
-  {id: "colabora", k: ["trabajar con ustedes", "trabajar con nosotros", "trabaja con", "colaborar", "colaboracion", "sumarme", "unirme", "postular", "especialista", "arteterapeuta", "musicoterapeuta", "crear actividades", "talleres", "facilitador", "red de"],
-   a: "¡Nos encantaría! Si eres especialista en salud mental, arteterapia, música o escritura creativa, puedes sumarte a la **red de especialistas**: diseñar actividades, guiar talleres o ayudarnos a validar el programa. Déjanos tus datos en el formulario, opción **“Soy especialista”**.",
-   s: ["¿Qué actividades hay?"], act: ["colabora"]},
-  {id: "usuarios", k: ["invit", "sumar", "suman", "agregar paciente", "mis pacientes", "codigo", "vincular", "vinculo", "como entra el paciente", "como se une", "agregar usuario", "mis usuarios", "como entra el usuario"],
-   a: "Al crear tu cuenta de profesional recibes un **código de invitación**. Se lo compartes a tu usuario (por ejemplo por WhatsApp) y él crea su cuenta con ese código; así queda vinculado a ti. Para el usuario es gratis.",
-   s: ["¿Qué ve el profesional?", "¿El usuario paga?"], act: ["crear"]},
-  {id: "pacpaga", k: ["paciente paga", "pagan los pacientes", "le cobra al paciente", "cuesta para el paciente", "soy paciente", "usuario paga", "pagan los usuarios", "le cobra al usuario", "cuesta para el usuario", "soy usuario"],
-   a: "Para el usuario No Me Olvides es **gratis**. Lo ofrece su psicólogo/a o su centro de salud. Si eres usuario, pídele el código de invitación a tu profesional para crear tu cuenta.",
-   s: ["¿Qué actividades hay?", "¿Qué pasa con mis datos?"], act: ["crear"]},
-  {id: "sinpsico", k: ["no tengo psicologo", "no tengo terapeuta", "sin psicologo", "sin codigo", "no tengo codigo"],
-   a: "No Me Olvides está pensada como complemento de un proceso con un profesional, por eso el usuario entra con el código de su psicólogo/a o centro. Si hoy no tienes uno, puedes pedir orientación en tu CESFAM o centro de salud más cercano.",
-   s: ["¿Qué es No Me Olvides?"]},
+   a: "Funciona en tres pasos. **1)** Creas tu cuenta gratis y haces un test corto de perfil creativo. **2)** Cada día dedicas unos minutos a tu ritual: registras tu flor y haces una actividad sugerida para ti; tu jardín va creciendo. **3)** Si quieres más, te sumas a la comunidad y a los talleres presenciales.",
+   s: ["¿Cuánto cuesta?", "¿Qué actividades hay?"], act: ["crear"]},
+  {id: "precio", k: ["precio", "cuesta", "cuanto", "valor", "planes", "pagar", "pago", "suscripcion", "tarifa", "cobran", "mensualidad", "costo", "narcisos", "astromelias"],
+   a: "Hay tres opciones: **Gratis** ($0, ritual diario y actividades básicas), **Narcisos** ($10.000 al mes, curaduría personalizada, biblioteca completa y comunidad) y **Astromelias** ($18.000 al mes, todo lo anterior más hasta 2 talleres presenciales al mes). Los talleres sueltos cuestan $15.000. En esta beta los pagos aún no están activos.",
+   s: ["¿Hay talleres presenciales?", "¿Qué incluye el plan gratis?"], act: ["planes"]},
+  {id: "gratis", k: ["gratis", "gratuito", "free", "sin pagar", "plan gratis", "version gratis", "incluye el plan gratis"],
+   a: "El plan **Gratis** incluye tu ritual diario con la flor y el jardín, actividades creativas básicas, tu álbum y tu diario privados, y el botón de ayuda en crisis. Puedes usarlo sin límite de tiempo y mejorar tu plan cuando quieras.",
+   s: ["¿Cuánto cuesta?"], act: ["crear"]},
+  {id: "pro", k: ["plan pro", "aliado", "aliados", "programa de aliados", "comision", "soy psicologo", "soy psicologa", "soy terapeuta", "consulta particular", "recomendar a mis pacientes"],
+   a: "Si eres psicólogo/a o tienes una consulta, puedes sumarte gratis al **Programa de aliados**: recibes un código para recomendar No Me Olvides a tus usuarios como complemento entre sesiones y, con su permiso, ves cómo van. Si se suscriben a un plan pagado, recibes una **comisión de entre 2% y 5%** (referencial, en validación).",
+   s: ["¿Qué ve el profesional?", "Tengo una empresa"], act: ["crearpro"]},
+  {id: "centro", k: ["plan centro", "clinica", "clinicas", "centro de salud", "tengo un centro", "institucion", "equipo de", "empresa", "tengo una empresa", "universidad", "colegio", "colaboradores", "trabajadores", "licencia", "rrhh", "recursos humanos", "municipio"],
+   a: "Para **empresas, universidades e instituciones** preparamos licencias para sus equipos o estudiantes, con reportes agregados y anónimos y talleres presenciales. Déjanos tus datos en **“Trabaja con nosotros”** y el equipo te contactará.",
+   s: ["¿Qué pasa con mis datos?"], act: ["centros"]},
+  {id: "colabora", k: ["trabajar con ustedes", "trabajar con nosotros", "trabaja con", "colaborar", "colaboracion", "sumarme", "postular", "especialista", "arteterapeuta", "musicoterapeuta", "crear actividades", "facilitador", "facilitadora", "artista", "red de"],
+   a: "¡Nos encantaría! Si eres artista, arteterapeuta, especialista en salud mental, música o escritura creativa, puedes sumarte a la **red de especialistas**: diseñar actividades, guiar talleres o ayudarnos a validar el programa. Déjanos tus datos en el formulario, opción **“Soy especialista”**.",
+   s: ["¿Hay talleres presenciales?"], act: ["colabora"]},
+  {id: "usuarios", k: ["invit", "sumar", "suman", "agregar paciente", "mis pacientes", "codigo", "vincular", "vinculo", "como se une", "agregar usuario", "mis usuarios", "como entra el usuario"],
+   a: "El **código** es opcional. Cualquier persona puede crear su cuenta gratis sin él. Si tu psicólogo/a es aliado de No Me Olvides, puedes ingresar su código al registrarte o después desde **Mi cuenta**, y tú decides qué puede ver.",
+   s: ["¿Qué pasa con mis datos?"], act: ["crear"]},
+  {id: "pacpaga", k: ["paciente paga", "pagan los pacientes", "usuario paga", "pagan los usuarios", "cuesta para el usuario", "soy usuario", "soy usuaria", "cobro automatico", "cancelar", "cancelo"],
+   a: "Puedes usar No Me Olvides **gratis** el tiempo que quieras. Los planes Narcisos y Astromelias son opcionales y se pueden cancelar cuando quieras. En esta beta no hay cobros: solo puedes marcar el plan que te interesa.",
+   s: ["¿Cuánto cuesta?"], act: ["crear"]},
+  {id: "sinpsico", k: ["no tengo psicologo", "no tengo terapeuta", "sin psicologo", "sin codigo", "no tengo codigo", "necesito un psicologo"],
+   a: "No necesitas psicólogo/a ni código para usar No Me Olvides: creas tu cuenta gratis y empiezas tu ritual. Eso sí, no es terapia. Si sientes que necesitas apoyo profesional, puedes pedir orientación en tu CESFAM o centro de salud, o llamar a Salud Responde (600 360 7777).",
+   s: ["¿Cómo funciona?"], act: ["crear"]},
   {id: "datos", k: ["datos", "privacidad", "privado", "seguro", "seguridad", "confidencial", "comparte", "compartir", "quien ve", "venden", "informacion personal", "mi diario"],
-   a: "La privacidad es central. El **diario personal del usuario es privado** salvo que él decida compartirlo, y el profesional solo ve lo que el usuario autoriza. Las notas de sesión del profesional también son privadas. No vendemos datos ni los usamos para publicidad.",
-   s: ["¿Qué ve el profesional?", "¿Es una terapia?"]},
+   a: "Tus datos son tuyos. Tu **diario, tu jardín y tu álbum son privados**; solo si vinculas a un psicólogo/a ve lo que tú autorizas. Pedimos tu consentimiento explícito al registrarte, no vendemos datos ni los usamos para publicidad, y puedes **eliminar tu cuenta** y todo tu contenido cuando quieras.",
+   s: ["¿Es una terapia?"]},
   {id: "ve", k: ["que ve el profesional", "que ve el psicologo", "seguimiento", "panel", "monitorear", "ver a mis pacientes", "reportes", "estadisticas", "tendencias", "ver a mis usuarios"],
-   a: "Con permiso del usuario, el profesional ve la **tendencia de ánimo** (la flor de cada día), las actividades hechas y las reflexiones que el usuario decide compartir. Puede asignar actividades y tomar notas privadas, así la sesión parte con contexto.",
-   s: ["¿Qué actividades hay?", "¿Cuánto cuesta?"]},
+   a: "Solo si tú vinculas a tu psicólogo/a y lo autorizas, verá la **tendencia de tu flor**, las actividades que hiciste y las reflexiones que marques para compartir. Tu diario y tu álbum son privados. Puedes cambiar los permisos cuando quieras.",
+   s: ["¿Qué pasa con mis datos?"]},
   {id: "flor", k: ["flor", "animo", "registro emocional", "como me siento", "emociones", "estado de animo"],
-   a: "La **flor** es el registro emocional diario: el usuario elige cómo está y su flor cambia de color y forma. Toma segundos y, con el tiempo, muestra tendencias que el usuario y su profesional pueden conversar en sesión.",
+   a: "La **flor** es el registro emocional diario: el usuario elige cómo está y su flor cambia de color y forma. Toma segundos y, con el tiempo, va armando tu jardín: una forma visual de ver cómo has estado.",
    s: ["¿Qué actividades hay?"]},
   {id: "act", k: ["actividad", "actividades", "biblioteca", "ejercicios", "tareas", "escritura", "arte", "musica", "lectura", "collage", "dibujo", "creativ"],
    a: "La biblioteca tiene **actividades creativas de 5 a 25 minutos** en cinco tipos: escritura, arte, lectura, música y cuerpo. Están pensadas para trabajar ansiedad, estrés, autoestima, duelo, soledad o regulación emocional, sin necesidad de saber dibujar ni escribir bonito.",
-   s: ["¿Qué ve el profesional?", "¿Cuánto cuesta?"], act: ["biblio"]},
+   s: ["¿Cuánto cuesta?", "¿Hay talleres presenciales?"], act: ["biblio"]},
   {id: "sirve", k: ["ansiedad", "depresion", "estres", "duelo", "me sirve", "me ayuda", "me sirve para", "sirve para", "autoestima", "soledad", "angustia", "pena"],
-   a: "Las actividades de la biblioteca están pensadas para acompañar temas como **ansiedad, estrés, duelo, autoestima o soledad**, siempre como complemento del trabajo con tu psicólogo/a. Lo ideal es que tu profesional te sugiera cuáles hacer según tu proceso.",
+   a: "Las actividades están pensadas para acompañar el **estrés, la ansiedad cotidiana o la soledad** a través del arte, la escritura, la lectura y la música. Son un espacio de cuidado, no un tratamiento. Si lo que sientes es muy intenso o no se pasa, lo mejor es consultar con un profesional de la salud.",
    s: ["¿Qué actividades hay?", "¿Es una terapia?"], act: ["biblio"]},
-  {id: "terapia", k: ["terapia", "reemplaza", "reemplazar", "sustituye", "tratamiento", "diagnostico", "medicamento"],
-   a: "No. No Me Olvides **no es una terapia ni reemplaza la atención profesional**. Es un complemento para acompañar el proceso entre sesiones, siempre de la mano de un psicólogo/a o centro de salud.",
+  {id: "terapia", k: ["terapia", "reemplaza", "reemplazar", "sustituye", "tratamiento", "diagnostico", "medicamento", "clinico"],
+   a: "No. No Me Olvides **no es una terapia ni reemplaza la atención de un profesional de la salud**. Es un espacio de bienestar creativo para tu día a día. Si estás en un proceso con un psicólogo/a, puede ser un buen complemento.",
    s: ["¿Cómo funciona?"]},
-  {id: "cuenta", k: ["crear cuenta", "registrarme", "registro", "inscribirme", "google", "contrasena", "clave", "ingresar", "iniciar sesion", "login", "olvide"],
-   a: "Puedes crear tu cuenta en un minuto con tu correo o con Google. Los profesionales eligen su región, comuna y centro de salud desde el registro oficial del Minsal. Si olvidaste tu contraseña, en la pantalla de ingreso puedes pedir un correo para cambiarla.",
-   s: ["¿Cómo se suman mis usuarios?"], act: ["crear", "ingresar"]},
+  {id: "cuenta", k: ["crear cuenta", "registrarme", "registro", "inscribirme", "google", "contrasena", "clave", "ingresar", "iniciar sesion", "login", "olvide", "eliminar mi cuenta", "borrar mi cuenta"],
+   a: "Puedes crear tu cuenta en un minuto con tu correo o con Google (es para mayores de 18 años). Si olvidaste tu contraseña, en la pantalla de ingreso puedes pedir un correo para cambiarla. Y si algún día quieres irte, en **Mi cuenta** puedes eliminarla con todo tu contenido.",
+   s: ["¿Qué pasa con mis datos?"], act: ["crear", "ingresar"]},
   {id: "demo", k: ["demo", "contacto", "contactar", "hablar con alguien", "ventas", "correo", "telefono", "whatsapp", "reunion", "cotizar", "cotizacion"],
-   a: "Para conversar sobre una implementación en tu centro, déjanos tus datos en la sección **“¿Eres especialista en salud mental?”** y el equipo te contactará. Si eres profesional independiente, lo más rápido es crear tu cuenta gratis y probarla.",
-   s: ["¿Qué incluye el plan Centro?"], act: ["centros"]},
-  {id: "quienes", k: ["quienes son", "quien lo hizo", "equipo", "uvm", "universidad", "estudiantes", "proyecto", "beta", "de donde son"],
-   a: "No Me Olvides nace como proyecto del ramo **Creación de Empresas**, de Ingeniería Comercial en la Universidad Viña del Mar. Lo que ves es una beta: funciona con cuentas reales y la estamos validando con profesionales.",
+   a: "Si representas a una empresa, universidad o institución, déjanos tus datos en **“Trabaja con nosotros”** y el equipo te contactará. Si quieres usarla para ti, lo más rápido es crear tu cuenta gratis.",
+   s: ["Tengo una empresa"], act: ["centros", "crear"]},
+  {id: "quienes", k: ["quienes son", "quien lo hizo", "equipo", "uvm", "universidad vina", "estudiantes", "proyecto", "beta", "de donde son"],
+   a: "No Me Olvides nace como proyecto del ramo **Creación de Empresas**, de Ingeniería Comercial en la Universidad Viña del Mar. Lo que ves es una beta: funciona con cuentas reales y la estamos validando.",
    s: ["¿Qué es No Me Olvides?"]},
   {id: "donde", k: ["region", "regiones", "ciudad", "donde", "chile", "disponible", "santiago", "valparaiso", "vina", "extranjero", "otro pais"],
-   a: "Es una plataforma web, así que funciona desde cualquier lugar con internet. Está pensada para Chile: al registrarte eliges tu región, comuna y centro de salud.",
-   s: ["¿Cómo funciona?"], act: ["crear"]},
+   a: "La plataforma es web y funciona desde cualquier lugar con internet. Los **talleres presenciales** parten en **Santiago y Valparaíso**.",
+   s: ["¿Hay talleres presenciales?"], act: ["crear"]},
+  {id: "talleres", k: ["taller", "talleres", "presencial", "presenciales", "encuentro", "encuentros", "en persona"],
+   a: "Sí. Hacemos **talleres presenciales** de arte, escritura y música en **Santiago y Valparaíso**, guiados por artistas y facilitadores. Cada taller cuesta **$15.000**, y el plan **Astromelias** incluye hasta 2 al mes.",
+   s: ["¿Cuánto cuesta?"], act: ["planes"]},
   {id: "app", k: ["app", "aplicacion", "celular", "android", "iphone", "descargar", "movil"],
    a: "Por ahora es una **web** que funciona bien en el celular, sin descargar nada: basta con abrir la página e ingresar. Más adelante podría tener app propia.",
    s: ["¿Cómo funciona?"]}
 ];
-const NOMI_SUG = ["¿Qué es No Me Olvides?", "¿Cuánto cuesta?", "¿Cómo se suman mis usuarios?", "¿Qué pasa con los datos?"];
-const NOMI_HELLO = {role: "assistant", content: "Hola, soy **Nomi**. Te cuento cómo funciona No Me Olvides, los planes o cómo sumar a tus usuarios. ¿Qué te gustaría saber?", s: NOMI_SUG};
+const NOMI_SUG = ["¿Qué es No Me Olvides?", "¿Cuánto cuesta?", "¿Hay talleres presenciales?", "¿Qué pasa con mis datos?"];
+const NOMI_HELLO = {role: "assistant", content: "Hola, soy **Nomi**. Te cuento cómo funciona No Me Olvides, los planes y los talleres. ¿Qué te gustaría saber?", s: NOMI_SUG};
 const nomiNorm = t => " " + t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9*]+/g, " ").trim() + " ";
 function nomiAnswer(q) {
   const t = nomiNorm(q);
@@ -1146,6 +1173,7 @@ const nomiAvatar = (s = 34) => `<img class="nomi-av" src="${(document.querySelec
 const nomiFmt = t => esc(t).replace(/\\\*/g, "*").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\n/g, "<br>");
 function nomiLead(m) { NOMI.open = false; nomiDraw(); lpLead(m); }
 function nomiGo(v) { NOMI.open = false; nomiDraw(); go(v); }
+function nomiGoReg(r) { NOMI.open = false; nomiDraw(); goRegistro(r); }
 function nomiScroll(sel) { NOMI.open = false; nomiDraw(); if (S.view !== "presentacion") go("presentacion"); setTimeout(() => { const el = document.querySelector(sel); if (el) el.scrollIntoView({behavior: "smooth", block: "start"}); }, 60); }
 function nomiSync() {
   let root = document.getElementById("nomi");
@@ -1272,26 +1300,31 @@ function lpLib() {
 }
 function lpRefreshLib() { const el = $("#lp-lib"); if (el) el.innerHTML = lpLib(); }
 
+const UPLANS = [
+  {k: "gratis", n: "Gratis", price: "$0", per: "para siempre", bg: "#fffaf4", fg: "", rot: -2, pill: "", items: ["Tu ritual diario: la flor y tu jardín", "Actividades creativas básicas", "Tu álbum y tu diario privados", "Ayuda en crisis siempre visible"], btn: "Empezar gratis"},
+  {k: "narcisos", n: "Narcisos", price: "$10.000", per: "/mes", bg: "#f38aa0", fg: "", rot: 2, pill: "dark", tag: "el más elegido", items: ["Todo lo del plan Gratis", "Curaduría personalizada según tu perfil creativo", "Biblioteca y rutas completas", "Comunidad online, retos semanales y newsletter"], btn: "Elegir Narcisos"},
+  {k: "astromelias", n: "Astromelias", price: "$18.000", per: "/mes", bg: "#8b74d6", fg: "#fff", rot: -1.5, pill: "", items: ["Todo lo de Narcisos", "Hasta 2 talleres presenciales al mes incluidos", "Prioridad en cupos de talleres", "Kits y materiales de algunos talleres"], btn: "Elegir Astromelias"}
+];
 function vPresentacion() {
   const u = S.user;
-  const cta = u ? `<button class="lp-btn" onclick="go('${u.role === "pro" ? "panel" : "app"}')">Ir a mi ${u.role === "pro" ? "panel" : "espacio"}</button>` : `<button class="lp-btn" onclick="go('registro')">Crear cuenta gratis</button><button class="lp-btn outline" onclick="go('ingresar')">Ingresar</button>`;
+  const cta = u ? `<button class="lp-btn" onclick="go('${u.role === "pro" ? "panel" : "app"}')">Ir a mi ${u.role === "pro" ? "panel" : "espacio"}</button>` : `<button class="lp-btn" onclick="goRegistro('pac')">Empieza gratis</button><button class="lp-btn outline" onclick="go('ingresar')">Ingresar</button>`;
   return `${LP_DEFS}
   <div class="lp">
   <section class="lp-hero">
     <div class="lp-hero-st st1">${sticker("libreta", 190)}</div>
     <div class="lp-hero-st st2">${sticker("paleta", 200)}</div>
     <div class="lp-hero-st st3">${sticker("flor", 120)}</div>
-    <h1 class="lp-display">Arte y cuidado<br>entre cada sesión</h1>
-    <p class="lp-hero-p">Actividades creativas curadas por expertos, un registro emocional simple y una comunidad. Tu psicólogo/a o tu centro de salud te lo regala para acompañarte entre sesiones.</p>
+    <h1 class="lp-display">Arte y cuidado, para que<br>nunca olvides quién eres</h1>
+    <p class="lp-hero-p">Un ritual diario de autocuidado creativo, una comunidad y talleres presenciales en Santiago y Valparaíso. Para cuando sientes estrés, ansiedad o soledad y necesitas un espacio propio para expresarte, sin estigma.</p>
     <div class="lp-hero-cta">${cta}</div>
-    <button class="lp-hero-ent" onclick="lpScroll('#lp-pros')">¿Eres especialista en salud mental? Trabaja con nosotros →</button>
+    <button class="lp-hero-ent" onclick="lpScroll('#lp-pros')">¿Eres psicólogo/a, empresa o especialista? Trabaja con nosotros →</button>
     <div class="lp-hero-badge">${badge("ARTE · CUIDADO · COMUNIDAD · ", "#fde6ea", "#e04f73", 104)}<span class="lp-badge-heart">♥</span></div>
   </section>
 
-  <div class="lp-ribbon-wrap r1">${ribbon("tu proceso también ocurre entre sesiones", "M-40,200 C220,40 420,40 560,150 S880,250 1040,110 S1380,10 1640,120", "rb1")}</div>
+  <div class="lp-ribbon-wrap r1">${ribbon("un ritual diario para cuidarte, a tu ritmo", "M-40,200 C220,40 420,40 560,150 S880,250 1040,110 S1380,10 1640,120", "rb1")}</div>
 
   <section class="lp-for">
-    ${[["libreta","Para psicólogos","Tareas creativas listas para asignar y sesiones que parten con contexto."],["flor","Para clínicas y centros","Un beneficio visible para tus usuarios y reportes anónimos de uso."],["nota","Para usuarios","Un espacio propio para crear, registrar cómo estás y no sentirte solo."]].map(([k, t, d]) => `
+    ${[["nota","Para ti","Un espacio propio para crear, registrar cómo estás y conectar con otros, desde $0."],["libreta","Para psicólogos y centros","Recomiéndalo como complemento a tu trabajo y súmate al programa de aliados."],["flor","Para empresas y universidades","Bienestar creativo para tus equipos y estudiantes, con licencias y talleres."]].map(([k, t, d]) => `
       <div class="lp-for-card"><div class="lp-for-img">${sticker(k, 92)}</div><div><h3>${t}</h3><p>${d}</p></div></div>`).join("")}
   </section>
 
@@ -1299,12 +1332,12 @@ function vPresentacion() {
     <span class="lp-pill">por qué No Me Olvides</span>
     <div class="lp-why-st w1">${badge("SIN ESTIGMA · SIN ESTIGMA · ", "#f8d34a", "#3b2626", 96, false)}</div>
     <div class="lp-why-st w2">${badge("HECHO EN CHILE · HECHO EN CHILE · ", "#fde6ea", "#8b74d6", 100, false)}</div>
-    <h2 class="lp-display lp-why-h">Pensamos en todo<br>lo que pasa entre sesiones</h2>
+    <h2 class="lp-display lp-why-h">Cuidarte también<br>puede ser creativo</h2>
     <div class="lp-cards">
-      ${[["01","Continuidad real","El usuario registra cómo está su “flor” cada día y el profesional llega a la sesión con contexto, no desde cero.","#8b74d6","#fff"],
-         ["02","Arte que acompaña","Escritura, collage, lectura y música en vez de formularios clínicos. Menos estigma, más ganas de volver.","#f2683c","#fff"],
-         ["03","Tú decides qué compartir","El usuario elige qué ve su profesional. El diario y las notas de sesión son privados.","#f38aa0","#3b2626"],
-         ["04","Ayuda siempre a mano","Botón de ayuda visible con la línea *4141 y el 131. La seguridad no se cobra en ningún plan.","#f8d34a","#3b2626"]].map(([n, t, d, bg, fg], i) => `
+      ${[["01","Un ritual diario","Registra tu “flor” en segundos y mira crecer tu jardín. Un hábito constante, como Duolingo, pero sin culpa si un día no puedes.","#8b74d6","#fff"],
+         ["02","Arte sin estigma","Escritura, collage, lectura y música en vez de consultas, diagnósticos o listas de espera. No necesitas saber dibujar.","#f2683c","#fff"],
+         ["03","Comunidad real","Retos, conversaciones moderadas y talleres presenciales para conocer a otras personas con intereses parecidos.","#f38aa0","#3b2626"],
+         ["04","Tus datos son tuyos","Tu diario es privado, no vendemos datos ni los usamos para publicidad, y puedes borrar tu cuenta cuando quieras.","#f8d34a","#3b2626"]].map(([n, t, d, bg, fg], i) => `
         <div class="lp-card" style="background:${bg};color:${fg};--rot:${[-4, 3, -2, 4][i]}deg">
           <span class="lp-num" style="color:${fg}">${n}</span>
           <h3 class="lp-display">${t}</h3>
@@ -1314,7 +1347,7 @@ function vPresentacion() {
     </div>
   </section>
 
-  <div class="lp-ribbon-wrap r2">${ribbon("una biblioteca creativa donde cada usuario encuentra lo suyo", "M-40,60 C260,220 520,220 700,120 S1000,0 1160,120 S1420,240 1640,90", "rb2")}</div>
+  <div class="lp-ribbon-wrap r2">${ribbon("una biblioteca creativa donde cada persona encuentra lo suyo", "M-40,60 C260,220 520,220 700,120 S1000,0 1160,120 S1420,240 1640,90", "rb2")}</div>
 
   <section class="lp-libsec">
     <h2 class="lp-display lp-sec-h">Biblioteca</h2>
@@ -1324,21 +1357,29 @@ function vPresentacion() {
   <section class="lp-how">
     <h2 class="lp-display lp-sec-h">Así funciona</h2>
     <div class="lp-steps">
-      ${[["1","El profesional invita","Comparte su código o un link por WhatsApp. Su usuario entra gratis.","#fde6ea"],["2","El usuario crea","Registra su flor y hace actividades de 5 a 25 minutos, cuando quiera.","#fdf1c4"],["3","La sesión parte con contexto","Con permiso del usuario, el profesional ve tendencias y reflexiones.","#ece6fb"]].map(([n, t, d, bg]) => `
+      ${[["1","Crea tu cuenta gratis","Haz un test corto de perfil creativo y recibe tus primeras actividades, elegidas para ti.","#fde6ea"],["2","Tu ritual diario","Registra tu flor y haz una actividad de 5 a 25 minutos cuando quieras. Tu jardín crece contigo.","#fdf1c4"],["3","Comunidad y talleres","Comparte, participa en retos y ven a talleres presenciales de arte y literatura en Santiago y Valparaíso.","#ece6fb"]].map(([n, t, d, bg]) => `
         <div class="lp-step" style="background:${bg}"><span class="lp-step-n lp-display">${n}</span><h3>${t}</h3><p>${d}</p></div>`).join("")}
     </div>
   </section>
 
-  <section class="lp-plans" id="lp-pros">
-    <span class="lp-pill">para especialistas en salud mental</span>
-    <h2 class="lp-display lp-sec-h" style="margin-top:14px">¿Eres especialista en salud mental?</h2>
-    <p class="lp-sub">Trabaja con nosotros. No Me Olvides crece de la mano de psicólogos, terapeutas y centros de salud que quieren acompañar mejor a sus usuarios entre sesiones.</p>
+  <section class="lp-plans" id="lp-planes">
+    <h2 class="lp-display lp-sec-h">Planes</h2>
+    <p class="lp-sub">Parte gratis y elige tu plan cuando quieras. Precios referenciales de la beta.</p>
     <div class="lp-plan-row">
-      <div class="lp-plan" style="background:#fffaf4;--rot:-2deg"><span class="lp-pill">Psicólogos y terapeutas</span><h3 class="lp-display">Ofrécelo a tus usuarios</h3><p>Crea tu cuenta, invita a tus usuarios con un código y llega a cada sesión con contexto.</p><ul><li>El ánimo y las actividades de tus usuarios, solo con su permiso</li><li>Una biblioteca creativa para asignar entre sesiones</li><li>Comienzas sin costo con tus primeros usuarios</li></ul><button class="lp-btn" onclick="go('registro')">Crear cuenta profesional</button></div>
-      <div class="lp-plan" style="background:#f38aa0;--rot:2deg"><span class="lp-pill dark">Clínicas y centros</span><h3 class="lp-display">Llévalo a tu equipo</h3><p>Un programa de acompañamiento creativo para todos tus usuarios, con una propuesta a la medida de tu centro.</p><ul><li>Panel para todo el equipo</li><li>Reportes anónimos de uso y bienestar</li><li>Implementación acompañada y taller presencial</li></ul><button class="lp-btn" onclick="lpLead('centro')">Conversemos</button></div>
-      <div class="lp-plan" style="background:#8b74d6;color:#fff;--rot:-1.5deg"><span class="lp-pill">Red de especialistas</span><h3 class="lp-display">Crea con nosotros</h3><p>¿Eres psicólogo/a, arteterapeuta, musicoterapeuta o facilitador/a? Súmate a la red que da vida a No Me Olvides.</p><ul><li>Diseña actividades para la biblioteca</li><li>Guía talleres y círculos de la comunidad</li><li>Sé parte del equipo que valida el programa</li></ul><button class="lp-btn" onclick="lpLead('colabora')">Quiero colaborar</button></div>
+      ${UPLANS.map(p => `<div class="lp-plan" style="background:${p.bg};${p.fg ? "color:" + p.fg + ";" : ""}--rot:${p.rot}deg"><span class="lp-pill ${p.pill}">${p.n}${p.tag ? " · " + p.tag : ""}</span><div class="lp-price lp-display">${p.price}<small>${p.per}</small></div><ul>${p.items.map(i => `<li>${i}</li>`).join("")}</ul><button class="lp-btn" onclick="${u ? (u.role === "pac" ? "planModal()" : "go('panel')") : "goRegistro('pac')"}">${p.btn}</button></div>`).join("")}
     </div>
-    <div class="lp-pac-note">${flowerArtSvg()}<span><b>¿Te invitó tu psicólogo/a o tu centro?</b> Para ti No Me Olvides no tiene costo: pídele tu código para entrar.</span></div>
+    <div class="lp-pac-note">${flowerArtSvg()}<span><b>Talleres presenciales a $15.000</b> en Santiago y Valparaíso, abiertos a todos los planes. No Me Olvides no es terapia ni promete resultados clínicos: es un espacio de bienestar creativo.</span></div>
+  </section>
+
+  <section class="lp-plans" id="lp-pros">
+    <span class="lp-pill">trabaja con nosotros</span>
+    <h2 class="lp-display lp-sec-h" style="margin-top:14px">¿Eres psicólogo/a, empresa o especialista?</h2>
+    <p class="lp-sub">No Me Olvides crece con alianzas: profesionales que lo recomiendan, organizaciones que lo ofrecen a su gente y especialistas que crean con nosotros.</p>
+    <div class="lp-plan-row">
+      <div class="lp-plan" style="background:#fffaf4;--rot:-2deg"><span class="lp-pill">Psicólogos y centros</span><h3 class="lp-display">Programa de aliados</h3><p>Recomienda No Me Olvides como complemento a tu trabajo. Tus usuarios entran con tu código y quedan vinculados contigo.</p><ul><li>Panel gratuito para acompañar, solo con permiso del usuario</li><li>Biblioteca creativa para sugerir actividades</li><li>Comisión de 2% a 5% por las suscripciones de tus usuarios</li></ul><button class="lp-btn" onclick="goRegistro('pro')">Crear cuenta de aliado</button></div>
+      <div class="lp-plan" style="background:#f38aa0;--rot:2deg"><span class="lp-pill dark">Empresas y universidades</span><h3 class="lp-display">Bienestar para tu equipo</h3><p>Licencias de No Me Olvides para tus colaboradores o estudiantes, con talleres a la medida.</p><ul><li>Acceso para todo tu equipo</li><li>Reportes anónimos de uso</li><li>Talleres presenciales u online para tu organización</li></ul><button class="lp-btn" onclick="lpLead('centro')">Conversemos</button></div>
+      <div class="lp-plan" style="background:#8b74d6;color:#fff;--rot:-1.5deg"><span class="lp-pill">Red de especialistas</span><h3 class="lp-display">Crea con nosotros</h3><p>¿Eres arteterapeuta, artista, escritor/a, facilitador/a o profesional de la salud mental? Súmate a la red.</p><ul><li>Diseña actividades para la biblioteca</li><li>Guía talleres y círculos de la comunidad</li><li>Asesora y valida el contenido del programa</li></ul><button class="lp-btn" onclick="lpLead('colabora')">Quiero colaborar</button></div>
+    </div>
   </section>
 
   ${lpCentros()}
@@ -1346,15 +1387,29 @@ function vPresentacion() {
   <section class="lp-final">
     <div class="lp-final-st">${sticker("libro", 150)}</div>
     <h2 class="lp-display">Que nadie se olvide<br>de quién es</h2>
-    <p>Crea tu cuenta en un minuto. Si eres usuario, pídele el código a tu psicólogo/a.</p>
+    <p>Crea tu cuenta gratis en un minuto. Si tu psicólogo/a te dio un código, puedes usarlo para vincularte.</p>
     <div class="lp-hero-cta">${cta}</div>
   </section>
 
   <footer class="lp-foot">
-    <p><b>No Me Olvides</b> es un complemento de bienestar creativo: no es terapia y no reemplaza la atención profesional. Ante una crisis llama al <b>*4141</b> (prevención del suicidio, gratis, 24/7) o al <b>131</b> (SAMU).</p>
-    <p class="tiny">Beta académica · Creación de Empresas, Ingeniería Comercial UVM</p>
+    <p><b>No Me Olvides</b> es un espacio de bienestar creativo, no clínico: no es terapia, no entrega diagnósticos ni reemplaza la atención profesional. Ante una crisis llama al <b>*4141</b> (prevención del suicidio, gratis, 24/7) o al <b>131</b> (SAMU).</p>
+    <p class="tiny"><a href="#" onclick="event.preventDefault();termsModal()">Alcance, términos y privacidad</a> · Para mayores de 18 años · Beta académica · Creación de Empresas, Ingeniería Comercial UVM</p>
   </footer>
   </div>`;
+}
+function goRegistro(role) { S.reg = {role}; go("registro"); }
+function termsModal() {
+  $("#modal-root").innerHTML = `<div class="modal" onclick="if(event.target===this)closeModal()"><div class="in" style="max-width:620px">
+    <h3 style="font-size:26px;margin-bottom:6px">Alcance, términos y privacidad</h3>
+    <p class="tiny muted" style="margin:0 0 10px">Versión beta académica. Resumen en lenguaje simple.</p>
+    <b>Qué es y qué no es</b>
+    <ul class="tiny" style="line-height:1.6;padding-left:18px;margin:6px 0 12px"><li>No Me Olvides es un espacio de bienestar creativo, no clínico: actividades de arte y literatura, un ritual diario, comunidad y talleres.</li><li>No es terapia, no entrega diagnósticos ni tratamientos y no promete resultados terapéuticos.</li><li>Si estás en crisis, llama al <b>*4141</b> o al <b>131</b>. El botón de ayuda está siempre visible.</li><li>Es para personas mayores de 18 años.</li></ul>
+    <b>Tus datos</b>
+    <ul class="tiny" style="line-height:1.6;padding-left:18px;margin:6px 0 12px"><li>Al registrarte das tu consentimiento expreso para guardar cómo te sientes (tu flor), tus creaciones y tus notas. Son datos sensibles y los tratamos con cuidado.</li><li>Tu diario y tu álbum son privados. Si te vinculas con un profesional, solo ve lo que tú autorizas, y puedes cambiarlo cuando quieras.</li><li>No vendemos ni cedemos tus datos y no los usamos para publicidad.</li><li>Puedes eliminar tu cuenta y todo su contenido desde tu espacio, en “Mi cuenta”.</li></ul>
+    <b>Comunidad</b>
+    <ul class="tiny" style="line-height:1.6;padding-left:18px;margin:6px 0 12px"><li>Los espacios de comunidad y los talleres son moderados y tienen reglas de convivencia. Los facilitadores conocen los límites del programa.</li></ul>
+    <div class="row" style="justify-content:flex-end"><button class="btn" onclick="closeModal()">Entendido</button></div>
+  </div></div>`;
 }
 
 /* ---------- Freemium ---------- */
@@ -1364,7 +1419,7 @@ const PLANS = {
   centro: {n:"Centro", price:"$14.990", per:"/profesional/mes", cupo:999},
 };
 const FREE_ACTS = ["a1","a2","a4","a5"];
-const isFree = () => S.pro.plan === "gratis";
+const isFree = () => false; // Programa de aliados: el panel es gratuito y completo
 const actLocked = id => isFree() && !FREE_ACTS.includes(id);
 const patLocked = p => isFree() && S.patients.indexOf(p) >= PLANS.gratis.cupo;
 const LOCK = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-2px"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`;
@@ -1421,20 +1476,19 @@ function vPanel() {
   else if (S.proTab === "biblioteca") body = proBiblioteca();
   else if (S.proTab === "equipo") body = proEquipo();
   else body = proInvitar();
-  const pl = PLANS[S.pro.plan], used = Math.min(S.patients.length, pl.cupo);
   return `<div class="pro">
     <aside class="card side">
       <div class="who"><div class="av" style="background:var(--green)">${initials(S.pro.name)}</div><div><b style="font-size:14px">${esc(S.pro.name)}</b><div class="tiny muted">${esc(S.pro.place)}</div></div></div>
       <nav>${tabs.map(([k, l]) => `<button class="${S.proTab === k ? "on" : ""}" onclick="proGo('${k}')">${l}${k === "resumen" && nAlert && !isFree() ? `<span class="badge">${nAlert}</span>` : ""}</button>`).join("")}</nav>
       <div class="planbox">
-        <div class="row" style="justify-content:space-between"><b style="font-size:13px">Plan ${pl.n}</b>${isFree() ? "" : `<span class="pill">Activo</span>`}</div>
-        ${isFree() ? `<div class="tiny muted" style="margin-top:4px">${used} de ${pl.cupo} usuarios</div><div class="bar" style="width:100%;margin-top:6px"><i style="width:${used / pl.cupo * 100}%;background:${used >= pl.cupo ? "var(--rose)" : "var(--green2)"}"></i></div>
-        ${S.patients.length > pl.cupo ? `<div class="tiny" style="margin-top:8px">${S.patients.length - pl.cupo} usuarios esperando cupo</div>` : ""}
-        <button class="btn sm" style="width:100%;margin-top:10px" onclick="upgradeModal()">Mejorar a Pro</button>` : `<div class="tiny muted" style="margin-top:4px">${S.patients.length} usuarios activos</div>`}
+        <div class="row" style="justify-content:space-between"><b style="font-size:13px">Programa de aliados</b><span class="pill">Gratis</span></div>
+        <div class="tiny muted" style="margin-top:4px">${S.patients.filter(p => !p.id.startsWith("demo-")).length} usuarios vinculados con tu código</div>
+        <div class="tiny muted" style="margin-top:6px">Recibes una comisión de entre 2% y 5% de las suscripciones de tus usuarios (referencial, beta).</div>
+        <button class="btn sm" style="width:100%;margin-top:10px" onclick="proGo('invitar')">Invitar usuarios</button>
       </div>
       <div class="demo-sw"><div class="tiny muted" style="margin-bottom:6px">Modo presentación</div>
         ${S.patients.some(p => p.id.startsWith("demo-")) ? `<button class="reset" style="width:100%;margin-bottom:8px" onclick="removeDemoPatients()">Quitar usuarios de ejemplo</button>` : `<button class="reset" style="width:100%;margin-bottom:8px" onclick="loadDemoPatients()">Cargar usuarios de ejemplo</button>`}
-        <div class="tiny muted" style="margin-bottom:6px">Ver plan como</div><div class="seg">${Object.entries(PLANS).map(([k, v]) => `<button class="${S.pro.plan === k ? "on" : ""}" onclick="S.pro.plan='${k}';if(S.proTab==='equipo'&&'${k}'!=='centro')S.proTab='resumen';render()">${v.n}</button>`).join("")}</div></div>
+</div>
     </aside>
     <section>${body}</section>
   </div>`;
@@ -1550,19 +1604,17 @@ function proBiblioteca() {
 }
 function proInvitar() {
   const link = location.href.split('#')[0] + '#registro';
-  const msg = `Hola, te quiero invitar a No Me Olvides, una app de bienestar creativo que vamos a usar como complemento entre sesiones. Es gratis para ti mientras estemos trabajando juntos. Crea tu cuenta en ${link} con la opción "Soy usuario" e ingresa mi código: ${S.pro.code}`;
-  const pl = PLANS[S.pro.plan], full = S.patients.length >= pl.cupo;
-  return `<h2 style="font-size:28px">Invitar usuarios</h2><p class="muted">Tus usuarios entran gratis con tu código mientras participen del programa contigo. Ellos nunca pagan por tu plan.</p>
-  ${full && isFree() ? `<div class="upsell" style="margin-top:14px"><div style="flex:1"><b>Llegaste al máximo del plan Gratis (3 usuarios).</b><div class="tiny" style="opacity:.85">Puedes seguir invitando, pero los nuevos quedarán esperando cupo hasta que mejores tu plan.</div></div><button class="btn" style="background:#fff;color:var(--ink)" onclick="upgradeModal()">Mejorar a Pro</button></div>` : ""}
+  const msg = `Hola, te quiero invitar a No Me Olvides, una app de bienestar creativo que vamos a usar como complemento entre sesiones. Puedes usarla gratis. Crea tu cuenta en ${link} con la opción "Quiero usar No Me Olvides" e ingresa mi código: ${S.pro.code}. Así, si quieres, puedes compartir conmigo tus registros.`;
+  return `<h2 style="font-size:28px">Invitar usuarios</h2><p class="muted">Tus usuarios entran gratis con tu código y deciden qué compartir contigo. Si más adelante se suscriben a Narcisos o Astromelias, recibes una comisión de entre 2% y 5% (referencial, beta). El panel es gratis para ti.</p>
   <div class="card" style="padding:24px;margin-top:14px">
     <div class="tiny muted" style="margin-bottom:8px">Tu código</div>
     <div class="codebox">${S.pro.code}</div>
     <div class="tiny muted" style="margin:18px 0 6px">Mensaje sugerido para WhatsApp</div>
     <textarea class="notes" id="inv-msg" style="min-height:96px">${esc(msg)}</textarea>
-    <div class="row" style="margin-top:10px"><button class="btn" onclick="copyInv()">Copiar mensaje</button><span class="tiny muted">${isFree() ? `${Math.min(S.patients.length, 3)} de 3 cupos usados` : `${S.patients.length} de ${pl.cupo === 999 ? "ilimitados" : pl.cupo} cupos usados`}</span></div>
+    <div class="row" style="margin-top:10px"><button class="btn" onclick="copyInv()">Copiar mensaje</button><span class="tiny muted">${S.patients.length} usuarios vinculados · sin límite</span></div>
   </div>
   <div class="card" style="padding:20px;margin-top:16px"><h3 style="font-size:18px;margin-bottom:6px">Qué ve tu usuario al entrar</h3>
-    <ol class="steps"><li>Ingresa tu código y queda vinculado a tu consulta.</li><li>Decide qué compartir contigo (check-ins, actividades, reflexiones). Puede cambiarlo cuando quiera.</li><li>Hace un test corto de perfil creativo y recibe sus primeras actividades.</li></ol>
+    <ol class="steps"><li>Crea su cuenta gratis e ingresa tu código (es opcional: también puede agregarlo después desde «Mi cuenta»).</li><li>Decide qué compartir contigo (check-ins, actividades, reflexiones). Puede cambiarlo cuando quiera.</li><li>Hace un test corto de perfil creativo y recibe sus primeras actividades.</li></ol>
     <div class="tiny muted">Link de registro: <code>${esc(location.href.split('#')[0] + '#registro')}</code></div></div>`;
 }
 function proEquipo() {
@@ -1589,13 +1641,14 @@ function vApp() {
     <button class="btn ghost sm" onclick="S.app.onboarded=false;S.app.step=1;render()">Cambiar permisos</button>`;
   return `<div class="pro pac">
     <aside class="card side">
-      <div class="who"><div class="av" style="background:var(--blue)">${initials(me.name)}</div><div><b style="font-size:14px">${esc(me.name)}</b><div class="tiny muted">Vinculado a ${esc(S.pro.name)}</div></div></div>
+      <div class="who"><div class="av" style="background:var(--blue)">${initials(me.name)}</div><div><b style="font-size:14px">${esc(me.name)}</b><div class="tiny muted">${hasPro() ? "Vinculado a " + esc(S.pro.name) : "Plan " + planName(myPlan())}</div></div></div>
       <nav class="pac-nav">${tabs.map(tabBtn).join("")}</nav>
-      <div class="planbox">${share}</div>
+      ${hasPro() ? `<div class="planbox">${share}</div>` : `<div class="planbox"><b style="font-size:13px">Tu plan: ${planName(myPlan())}</b><div class="tiny muted" style="margin:4px 0 8px">Tu espacio es privado. Nadie más ve tus registros.</div><button class="btn sm" onclick="planModal()">Ver planes</button></div>`}
+      <button class="btn ghost sm" style="width:100%;margin-top:8px" onclick="accountModal()">Mi cuenta</button>
       <button class="sos-side" onclick="S.app.sheet='sos';render()">Necesito ayuda</button>
     </aside>
     <main class="pac-main">
-      <div class="pac-mhead tiny muted">Vinculado a <b>${esc(S.pro.name)}</b> · solo ve lo que tú autorizas · <a href="#" onclick="event.preventDefault();S.app.onboarded=false;S.app.step=1;render()">Permisos</a></div>
+      <div class="pac-mhead tiny muted">${hasPro() ? `Vinculado a <b>${esc(S.pro.name)}</b> · solo ve lo que tú autorizas · <a href="#" onclick="event.preventDefault();S.app.onboarded=false;S.app.step=1;render()">Permisos</a>` : `Tu espacio personal · plan <b>${planName(myPlan())}</b>`} · <a href="#" onclick="event.preventDefault();accountModal()">Mi cuenta</a></div>
       <div class="card pac-card"><div class="scr" id="scr">${inner}</div></div>
     </main>
   </div>
@@ -1614,6 +1667,12 @@ const PROFILES = {Escritura:["Perfil Palabra","Ordenas lo que sientes cuando lo 
 
 function appOnboarding() {
   const a = S.app, st = a.step;
+  if (st === 0 && !hasPro()) return `<div class="scr" style="display:flex;flex-direction:column;justify-content:center;text-align:center">
+    <div style="margin:0 auto 6px">${logoImg(110)}</div>
+    <p class="muted" style="margin:4px 20px 14px">Arte y cuidado, para que nunca olvides quién eres.</p>
+    <div class="a-card" style="text-align:left"><b style="font-size:14px">Así funciona</b><div class="tiny muted">Un ritual corto cada día: registras cómo está tu flor, haces una actividad creativa y tu jardín va creciendo. Tu diario y tu álbum son privados.</div></div>
+    <div class="a-card tiny muted" style="text-align:left">No Me Olvides es un espacio de bienestar creativo. No es terapia ni reemplaza la atención de un profesional de la salud.</div>
+    <button class="a-btn" onclick="S.app.step=2;S.app.answers=[];render()">Descubrir mi perfil creativo</button></div>`;
   if (st === 0) return `<div class="scr" style="display:flex;flex-direction:column;justify-content:center;text-align:center">
     <div style="margin:0 auto 6px">${logoImg(110)}</div>
     <p class="muted" style="margin:4px 20px 22px">Arte y cuidado, para que nunca olvides quién eres.</p>
@@ -1639,10 +1698,10 @@ function appOnboarding() {
   const pr = PROFILES[a.profile];
   return `<div class="scr" style="text-align:center;display:flex;flex-direction:column;justify-content:center">
     <div class="tiny muted">Tu perfil creativo</div><div class="a-h" style="font-size:30px">${pr[0]}</div><p class="muted">${pr[1]}</p>
-    <div class="a-card" style="text-align:left"><b style="font-size:14px">Preparamos para ti</b><div class="tiny muted">Una ruta de inicio de 7 días con actividades de ${a.profile.toLowerCase()} y las tareas que te deje tu profesional.</div></div>
+    <div class="a-card" style="text-align:left"><b style="font-size:14px">Preparamos para ti</b><div class="tiny muted">Una ruta de inicio de 7 días con actividades de ${a.profile.toLowerCase()}${hasPro() ? " y las tareas que te deje tu profesional" : " para tu ritual diario"}.</div></div>
     <button class="a-btn" onclick="S.app.onboarded=true;S.app.tab='hoy';render()">Empezar</button></div>`;
 }
-function checkCode() { const v = ($("#code").value || "").trim().toUpperCase(); if (v !== S.pro.code) { toast("Código no reconocido. En la demo usa " + S.pro.code); return; } S.app.step = 1; render(); }
+function checkCode() { if (!hasPro()) { S.app.step = 2; S.app.answers = []; render(); return; } const v = ($("#code").value || "").trim().toUpperCase(); if (v !== S.pro.code) { toast("Código no reconocido. En la demo usa " + S.pro.code); return; } S.app.step = 1; render(); }
 function answer(v) { S.app.answers.push(v); if (S.app.answers.length >= QUIZ.length) { S.app.profile = S.app.answers[0]; S.app.step = 3; const me = ME(); if (me && me.obj === "Por definir") me.obj = S.app.answers[2]; } render(); }
 
 const ICONS = {
@@ -1869,15 +1928,15 @@ function lpCentros() {
         <li><b>Valida el programa</b> con tu mirada clínica y ayúdanos a hacerlo más seguro.</li>
         <li><b>Usa No Me Olvides</b> con tus propios usuarios desde el primer día.</li>
       </ul>` : `
-      <span class="lp-pill">para clínicas y centros de salud</span>
-      <h2 class="lp-display">¿Tienes un centro de salud?</h2>
-      <p>Llevamos No Me Olvides a todo tu equipo, con una propuesta a la medida de tu centro.</p>
+      <span class="lp-pill">para empresas, universidades y centros</span>
+      <h2 class="lp-display">Llevemos No Me Olvides a tu organización</h2>
+      <p>Bienestar creativo para tus colaboradores, estudiantes o usuarios, con una propuesta a la medida.</p>
       <ul class="lp-ent-list">
-        <li><b>Panel del equipo</b> para coordinar a todos tus profesionales y sus usuarios.</li>
-        <li><b>Reportes anónimos</b> de uso y bienestar para mostrar el impacto del programa.</li>
-        <li><b>Implementación acompañada</b>, capacitación y un taller presencial para el equipo.</li>
-        <li><b>Propuesta a la medida</b> según el tamaño de tu equipo, con facturación para instituciones.</li>
-        <li><b>Material listo</b> para presentar el programa a tus usuarios.</li>
+        <li><b>Licencias</b> para que tu equipo acceda a la plataforma, la comunidad y la biblioteca.</li>
+        <li><b>Talleres</b> presenciales u online de arte y literatura para tu organización.</li>
+        <li><b>Reportes anónimos</b> de uso, sin acceso a datos personales de nadie.</li>
+        <li><b>Programa de aliados</b> para centros y consultas que lo recomiendan, con comisión por suscripciones.</li>
+        <li><b>Material listo</b> para presentar el programa a tu gente.</li>
       </ul>`;
   const fields = col ? `
           <label>Nombre y apellido*<input name="nombre" maxlength="80" required autocomplete="name"></label>
@@ -1885,24 +1944,24 @@ function lpCentros() {
           <label class="full">¿Cómo te gustaría colaborar?*<select name="modo" required><option value="">Selecciona</option>${opt(["Usar No Me Olvides con mis usuarios", "Crear actividades para la biblioteca", "Guiar talleres o círculos", "Validar el programa como asesor/a", "Otra forma"])}</select></label>` : `
           <label>Nombre y apellido*<input name="nombre" maxlength="80" required autocomplete="name"></label>
           <label>Cargo<input name="cargo" maxlength="80" placeholder="Ej: directora clínica" autocomplete="organization-title"></label>
-          <label class="full">Nombre del centro*<input name="centro" maxlength="120" required autocomplete="organization"></label>
-          <label>Tipo de centro*<select name="tipo" required><option value="">Selecciona</option>${opt(["Clínica", "Centro médico", "Centro de salud mental", "CESFAM / atención primaria", "Hospital", "Universidad o colegio", "Empresa (bienestar laboral)", "Otro"])}</select></label>
-          <label>N.º de profesionales*<select name="equipo" required><option value="">Selecciona</option>${opt(["1 a 5", "6 a 20", "21 a 50", "Más de 50"])}</select></label>`;
+          <label class="full">Nombre de la organización*<input name="centro" maxlength="120" required autocomplete="organization"></label>
+          <label>Tipo de organización*<select name="tipo" required><option value="">Selecciona</option>${opt(["Empresa (bienestar laboral)", "Universidad o instituto", "Colegio", "Centro de salud o consulta", "Municipio o centro cultural", "Otra"])}</select></label>
+          <label>N.º de personas*<select name="equipo" required><option value="">Selecciona</option>${opt(["1 a 50", "51 a 200", "201 a 1.000", "Más de 1.000"])}</select></label>`;
   return `<section class="lp-ent" id="lp-centros">
     <div class="lp-ent-info">${info}
       <div class="lp-ent-st">${sticker(col ? "paleta" : "flor", 110)}</div>
     </div>
     <div class="lp-ent-form">
-      <div class="lp-ent-tabs" role="tablist"><button role="tab" aria-selected="${!col}" class="${col ? "" : "on"}" onclick="lpLead('centro')">Tengo un centro de salud</button><button role="tab" aria-selected="${col}" class="${col ? "on" : ""}" onclick="lpLead('colabora')">Soy especialista</button></div>
+      <div class="lp-ent-tabs" role="tablist"><button role="tab" aria-selected="${!col}" class="${col ? "" : "on"}" onclick="lpLead('centro')">Empresa o institución</button><button role="tab" aria-selected="${col}" class="${col ? "on" : ""}" onclick="lpLead('colabora')">Soy especialista</button></div>
       ${LEAD.sent ? `<div class="lp-ent-ok">${sticker("nota", 100)}<h3 class="lp-display">¡Gracias${LEAD.name ? ", " + esc(LEAD.name) : ""}!</h3><p>${col ? "Recibimos tus datos. Te escribiremos dentro de los próximos días hábiles para conversar cómo colaborar." : "Recibimos tu solicitud. Te escribiremos dentro de los próximos días hábiles para coordinar una demo."}</p></div>` : `
       <form onsubmit="event.preventDefault();sendLead(this)" novalidate>
-        <h3>${col ? "Súmate a la red de especialistas" : "Solicita una demo para tu centro"}</h3>
+        <h3>${col ? "Súmate a la red de especialistas" : "Conversemos sobre tu organización"}</h3>
         <div class="lp-ent-grid">${fields}
           <label>Región<select name="region"><option value="">Selecciona</option>${regs}</select></label>
           <label>Ciudad o comuna<input name="ciudad" maxlength="80"></label>
           <label>Correo*<input name="email" type="email" maxlength="120" required autocomplete="email"></label>
           <label>Teléfono<input name="telefono" type="tel" maxlength="30" autocomplete="tel"></label>
-          <label class="full">${col ? "Cuéntanos de ti" : "¿Qué te gustaría lograr?"}<textarea name="mensaje" rows="3" maxlength="1000" placeholder="${col ? "Tu experiencia, enfoque o ideas para la comunidad" : "Cuéntanos sobre tu centro y tus usuarios"}"></textarea></label>
+          <label class="full">${col ? "Cuéntanos de ti" : "¿Qué te gustaría lograr?"}<textarea name="mensaje" rows="3" maxlength="1000" placeholder="${col ? "Tu experiencia, enfoque o ideas para la comunidad" : "Cuéntanos sobre tu organización y lo que buscas"}"></textarea></label>
           <input name="web" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
           <label class="full lp-ent-ck"><input type="checkbox" name="ok" required> Acepto que el equipo de No Me Olvides me contacte por esta solicitud.</label>
         </div>
@@ -1955,9 +2014,9 @@ function appHoy() {
       <button class="a-btn" onclick="saveCheckin()">Guardar</button>` : ""}</div>`;
   return `<div class="a-h">Hola, ${esc(me.name.split(" ")[0])}</div><div class="tiny muted">${longDate()}</div>
     ${checkin}
-    <div style="margin-top:18px"><b>De tu profesional</b><div class="from" style="margin-top:2px"><span class="av" style="width:18px;height:18px;font-size:9px;background:var(--green)">${initials(S.pro.name)}</span>${esc(S.pro.name)}</div></div>
+    ${hasPro() ? `<div style="margin-top:18px"><b>De tu profesional</b><div class="from" style="margin-top:2px"><span class="av" style="width:18px;height:18px;font-size:9px;background:var(--green)">${initials(S.pro.name)}</span>${esc(S.pro.name)}</div></div>
     ${pend.length ? pend.map(as => taskBtn(as)).join("") : `<div class="a-card tiny muted">No tienes actividades pendientes. Puedes explorar una ruta.</div>`}
-    ${doneAssigned.map(as => taskBtn(as, true)).join("")}
+    ${doneAssigned.map(as => taskBtn(as, true)).join("")}` : ""}
     <div style="margin-top:18px"><b>Para ti hoy</b></div>
     ${taskBtn({a: a.profile === "Arte" ? "a2" : a.profile === "Lectura" ? "a6" : a.profile === "Música" ? "a8" : "a5"}, false, "Sugerida por tu perfil")}
     <div style="height:50px"></div>`;
@@ -1973,7 +2032,7 @@ function saveCheckin() {
   me.lastActive = 0; a.checkedToday = true;
   if (!a.garden) a.garden = {};
   a.garden[TODAYN] = {m: a.mood, e: (a.emos || []).slice(), n: (a.moodNote || "").trim().slice(0, 280)};
-  render(); toast(a.consent.checkins ? "Guardado. Tu profesional verá cómo estuvo tu semana." : "Guardado solo para ti.");
+  render(); toast(hasPro() && a.consent.checkins ? "Guardado. Tu profesional verá cómo estuvo tu semana." : "Guardado en tu jardín. Solo tú lo ves.");
 }
 function openAct(id) { S.app.open = id; S.app.actText = ""; S.app.actImg = null; S.app.actShared = true; render(); const s = $("#scr"); if (s) s.scrollTop = 0; window.scrollTo(0, 0); }
 function appActividad(x) {
@@ -1981,12 +2040,12 @@ function appActividad(x) {
   const as = me.assigned.find(z => z.a === x.id);
   return `<button class="back" onclick="S.app.open=null;render()">← Volver</button>
     <div class="a-card" style="background:${T.bg};border-color:transparent;margin-top:4px"><span class="typ" style="color:${T.c}">${T.i} ${x.type} · ${x.min} min</span><div class="a-h" style="font-size:22px">${esc(x.t)}</div><div style="font-size:14px">${esc(x.d)}</div>
-    ${as && as.note ? `<div class="from" style="margin-top:10px;color:#5a43a8">${esc(firstName(S.pro.name))} te dejó: “${esc(as.note)}”</div>` : ""}</div>
+    ${as && as.note && hasPro() ? `<div class="from" style="margin-top:10px;color:#5a43a8">${esc(proFirst())} te dejó: “${esc(as.note)}”</div>` : ""}</div>
     <div class="a-card"><b style="font-size:14px">Paso a paso</b><ol class="steps" style="font-size:14px">${x.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol></div>
     <div class="a-card"><b style="font-size:14px">${esc(x.q)}</b>
       <textarea class="a-in" rows="3" style="margin-top:8px" placeholder="Escribe lo que quieras…" oninput="S.app.actText=this.value">${esc(a.actText)}</textarea>
       <label class="upl">${a.actImg ? `<img src="${a.actImg}" alt="Tu creación">` : "＋ Subir una foto de tu creación (opcional)"}<input type="file" accept="image/*" class="hidden" onchange="pickImg(this)"></label>
-      <div class="tog" style="border:0;padding-bottom:0"><div><b style="font-size:14px">Compartir con mi profesional</b><div class="tiny muted">Lo verá antes de tu próxima sesión</div></div><button class="sw ${a.actShared ? "on" : ""}" aria-pressed="${a.actShared}" aria-label="Compartir con mi profesional" onclick="S.app.actShared=!S.app.actShared;render()"></button></div>
+      ${hasPro() ? `<div class="tog" style="border:0;padding-bottom:0"><div><b style="font-size:14px">Compartir con mi profesional</b><div class="tiny muted">Lo verá antes de tu próxima sesión</div></div><button class="sw ${a.actShared ? "on" : ""}" aria-pressed="${a.actShared}" aria-label="Compartir con mi profesional" onclick="S.app.actShared=!S.app.actShared;render()"></button></div>` : ""}
     </div>
     <button class="a-btn" onclick="finishAct('${x.id}')">Marcar como hecha</button><div style="height:60px"></div>`;
 }
@@ -2002,12 +2061,12 @@ function pickImg(inp, target) {
 }
 function finishAct(id) {
   const me = ME(), a = S.app;
-  const shared = a.actShared && a.consent.actividades;
+  const shared = hasPro() && a.actShared && a.consent.actividades;
   me.done.push({a: id, date: 0, text: shared ? a.actText.trim() : "", shared, img: shared ? (a.actImgSm || a.actImg) : null});
   if (a.actText.trim() || a.actImg) albPut({id: "alb_" + Date.now().toString(36), kind: "act", a: id, type: lib(id).type, title: lib(id).t, text: a.actText.trim(), img: a.actImg, day: TODAYN, session: false, ts: Date.now()});
   if (!shared) a.journal.unshift({date: 0, text: `${lib(id).t}: ${a.actText.trim() || "completada"}`, shared: false});
   me.lastActive = 0; a.open = null; a.actImg = null; a.actImgSm = null;
-  render(); toast((shared ? `¡Bien hecho! ${firstName(S.pro.name)} lo verá antes de tu próxima sesión.` : "¡Bien hecho! Quedó guardado en tu diario.") + (a.actText.trim() || S.app.album[0] && S.app.album[0].ts > Date.now() - 2000 ? " También está en tu álbum." : ""));
+  render(); toast((shared ? `¡Bien hecho! ${proFirst()} lo verá antes de tu próxima sesión.` : "¡Bien hecho! Quedó guardado en tu diario.") + (a.actText.trim() || S.app.album[0] && S.app.album[0].ts > Date.now() - 2000 ? " También está en tu álbum." : ""));
 }
 function appRutas() {
   const r = [
@@ -2024,15 +2083,16 @@ function appDiario() {
   const a = S.app;
   return `<div class="a-h">Mi diario</div><div class="tiny muted">Privado por defecto</div>
     <div class="a-card"><textarea class="a-in" rows="4" placeholder="¿Qué quieres dejar acá hoy?" oninput="S.app.draft=this.value">${esc(a.draft)}</textarea>
-      <div class="tog" style="border:0;padding-bottom:0"><div class="tiny">Compartir esta entrada con mi profesional</div><button class="sw ${a.draftShared ? "on" : ""}" aria-pressed="${a.draftShared}" aria-label="Compartir esta entrada" onclick="S.app.draftShared=!S.app.draftShared;render()"></button></div>
+      ${hasPro() ? `<div class="tog" style="border:0;padding-bottom:0"><div class="tiny">Compartir esta entrada con mi profesional</div><button class="sw ${a.draftShared ? "on" : ""}" aria-pressed="${a.draftShared}" aria-label="Compartir esta entrada" onclick="S.app.draftShared=!S.app.draftShared;render()"></button></div>` : ""}
       <button class="a-btn" onclick="saveEntry()">Guardar entrada</button></div>
     ${a.journal.map(e => `<div class="entry"><div class="tiny muted">${e.date === 0 ? "Hoy" : fmtDate(e.date)} ${e.shared ? "· Compartida" : "· Privada"}</div><div style="font-size:14px;margin-top:2px">${esc(e.text)}</div></div>`).join("")}
     <div style="height:50px"></div>`;
 }
 function saveEntry() {
   const a = S.app, t = a.draft.trim(); if (!t) { toast("Escribe algo primero."); return; }
-  a.journal.unshift({date: 0, text: t, shared: a.draftShared});
-  if (a.draftShared) ME().done.push({a: "a5", date: 0, text: t, shared: true, diario: true});
+  const sh = hasPro() && a.draftShared;
+  a.journal.unshift({date: 0, text: t, shared: sh});
+  if (sh) ME().done.push({a: "a5", date: 0, text: t, shared: true, diario: true});
   ME().lastActive = 0; a.draft = ""; a.draftShared = false; render(); toast("Entrada guardada.");
 }
 function appComunidad() {
@@ -2046,7 +2106,8 @@ function appComunidad() {
     <div class="a-card" style="background:var(--blue2);border-color:transparent"><span class="typ" style="color:#5a43a8">Reto de la semana</span><div style="font-family:'Schoolbell',sans-serif;font-size:18px;font-weight:600">Fotografía algo azul que te dé calma</div><div class="tiny muted">142 personas participando</div></div>
     <div style="margin-top:16px"><b>Próximos encuentros</b></div>
     ${ev.map(e => `<div class="ev"><div class="d">${e.d}<small>${e.m}</small></div><div style="flex:1"><b style="font-size:14px">${e.t}</b><div class="tiny muted">${e.s}</div></div><button class="btn sm ${j.includes(e.id) ? "ghost" : ""}" onclick="joinEv('${e.id}')">${j.includes(e.id) ? "Inscrito/a" : "Unirme"}</button></div>`).join("")}
-    <div class="a-card tiny muted">Las conversaciones de la comunidad no se comparten con tu profesional.</div><div style="height:50px"></div>`;
+    <div class="a-card" style="background:#fff3e6;border-color:transparent"><b style="font-size:14px">Talleres presenciales</b><div class="tiny muted">En Santiago y Valparaíso, guiados por artistas y facilitadores. $15.000 por taller, o hasta 2 al mes incluidos en el plan Astromelias.</div>${myPlan() !== "astromelias" ? `<button class="btn sm" style="margin-top:8px" onclick="planModal()">Ver planes</button>` : ""}</div>
+    <div class="a-card tiny muted">${hasPro() ? "Las conversaciones de la comunidad no se comparten con tu profesional." : "Espacios moderados. Sé amable: aquí nadie da diagnósticos ni consejos clínicos."}</div><div style="height:50px"></div>`;
 }
 function joinEv(id) { const j = S.app.joined; const i = j.indexOf(id); if (i >= 0) j.splice(i, 1); else { j.push(id); toast("Te inscribiste. Te avisaremos un día antes."); } render(); }
 function appSOS() {
@@ -2056,12 +2117,80 @@ function appSOS() {
     <a class="help" href="tel:*4141"><span><b>*4141</b><div class="tiny muted">Línea de prevención del suicidio (Minsal)</div></span><span class="pill" style="background:var(--danger);color:#fff">Llamar</span></a>
     <a class="help" href="tel:131"><span><b>131</b><div class="tiny muted">SAMU, urgencias</div></span><span class="pill" style="background:var(--danger);color:#fff">Llamar</span></a>
     <a class="help" href="tel:6003607777"><span><b>600 360 7777</b><div class="tiny muted">Salud Responde</div></span><span class="pill">Llamar</span></a>
-    <button class="a-btn sec" onclick="sosNotify()">Avisar a mi profesional</button>
-    <p class="tiny muted" style="margin-top:8px">Tu profesional recibirá un aviso, pero puede que no lo vea de inmediato. No reemplaza a las líneas de arriba.</p>
+    ${hasPro() ? `<button class="a-btn sec" onclick="sosNotify()">Avisar a mi profesional</button>
+    <p class="tiny muted" style="margin-top:8px">Tu profesional recibirá un aviso, pero puede que no lo vea de inmediato. No reemplaza a las líneas de arriba.</p>` : `<p class="tiny muted" style="margin-top:8px">No Me Olvides no es un servicio de urgencia. Si puedes, avisa también a alguien de confianza.</p>`}
     <button class="a-btn sec" style="background:none" onclick="S.app.sheet=null;render()">Cerrar</button>
   </div></div>`;
 }
-function sosNotify() { ME().sos = true; S.app.sheet = null; render(); toast(`Le avisamos a ${firstName(S.pro.name)}. Si es urgente, llama al *4141 o al 131.`); }
+function sosNotify() { ME().sos = true; S.app.sheet = null; render(); toast(`Le avisamos a ${proFirst() || "tu profesional"}. Si es urgente, llama al *4141 o al 131.`); }
+
+/* ---------- Mi plan y Mi cuenta ---------- */
+function planModal() {
+  const cur = myPlan(), want = S.user && S.user.planInterest;
+  $("#modal-root").innerHTML = `<div class="modal" onclick="if(event.target===this)closeModal()"><div class="in" style="max-width:760px">
+    <h3 style="font-size:26px;margin-bottom:4px">Elige tu plan</h3>
+    <p class="tiny muted" style="margin:0 0 14px">Estás en el plan <b>${planName(cur)}</b>. En esta beta los pagos aún no están activos: marca el plan que te interesa y te avisaremos cuando abra, sin cobros automáticos.</p>
+    <div class="uplans">${UPLANS.map(p => `<div class="card" style="padding:16px;${p.k === cur ? "border:2px solid var(--green)" : ""}">
+      <b style="font-size:17px">${p.n}</b><div style="font-size:24px;font-weight:700;margin:2px 0">${p.price}<span class="tiny muted"> ${p.per}</span></div>
+      <ul class="tiny" style="padding-left:16px;margin:6px 0 10px">${p.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul>
+      ${p.k === cur ? `<span class="pill">Tu plan actual</span>` : p.k === "gratis" ? "" : `<button class="btn sm ${want === p.k ? "ghost" : ""}" onclick="planInterest('${p.k}')">${want === p.k ? "Te avisaremos ✓" : "Me interesa"}</button>`}</div>`).join("")}</div>
+    <p class="tiny muted" style="margin-top:12px">Talleres presenciales sueltos: $15.000 cada uno, en Santiago y Valparaíso. Puedes cancelar un plan cuando quieras.</p>
+    <div class="row" style="justify-content:flex-end;margin-top:6px"><button class="btn ghost" onclick="closeModal()">Cerrar</button></div></div></div>`;
+}
+async function planInterest(k) {
+  if (S.user) S.user.planInterest = k;
+  try { if (db && S.uid) await F.setDoc(F.doc(db, "users", S.uid), {planInterest: k, planInterestAt: new Date().toISOString()}, {merge: true}); } catch (e) { console.warn(e); }
+  planModal(); toast(`Listo. Te avisaremos cuando el plan ${planName(k)} esté disponible.`);
+}
+function accountModal() {
+  const u = S.user || {};
+  $("#modal-root").innerHTML = `<div class="modal" onclick="if(event.target===this)closeModal()"><div class="in" style="max-width:520px">
+    <h3 style="font-size:26px;margin-bottom:10px">Mi cuenta</h3>
+    <div class="tiny muted">${esc(u.name || "")} · ${esc(u.email || "")}</div>
+    <div class="a-card" style="margin-top:12px"><b style="font-size:14px">Plan ${planName(myPlan())}</b><div class="tiny muted" style="margin:2px 0 8px">Cambia o mejora tu plan cuando quieras.</div><button class="btn sm" onclick="planModal()">Ver planes</button></div>
+    <div class="a-card"><b style="font-size:14px">${hasPro() ? "Tu psicólogo/a" : "¿Te acompaña un psicólogo/a?"}</b>
+      ${hasPro() ? `<div class="tiny muted" style="margin-top:2px">Estás vinculado/a a ${esc(S.pro.name)}. Solo ve lo que tú autorizas.</div><button class="btn ghost sm" style="margin-top:8px" onclick="closeModal();S.app.onboarded=false;S.app.step=1;render()">Cambiar permisos</button>`
+      : `<div class="tiny muted" style="margin:2px 0 8px">Si tu psicólogo/a es aliado de No Me Olvides, ingresa su código. Tú decides qué puede ver.</div><div class="row"><input id="link-code" class="a-in" style="margin:0;flex:1;text-transform:uppercase" placeholder="NMO-XXXXX"><button class="btn sm" onclick="linkPro()">Vincular</button></div>`}</div>
+    <div class="a-card"><b style="font-size:14px">Privacidad</b><div class="tiny muted" style="margin:2px 0 8px">Tus datos son tuyos. No los vendemos ni los usamos para publicidad.</div>
+      <button class="btn ghost sm" onclick="termsModal()">Términos y privacidad</button></div>
+    <div class="a-card" style="border-color:#f2c4c4"><b style="font-size:14px">Eliminar mi cuenta</b><div class="tiny muted" style="margin:2px 0 8px">Se borran tu perfil, tu diario, tu jardín y tu álbum. No se puede deshacer.</div>
+      <button class="btn sm" style="background:var(--danger);color:#fff" onclick="deleteAccount()">Eliminar mi cuenta</button></div>
+    <div class="row" style="justify-content:flex-end"><button class="btn ghost" onclick="closeModal()">Cerrar</button></div></div></div>`;
+}
+async function linkPro() {
+  const code = (($("#link-code") || {}).value || "").trim().toUpperCase();
+  if (!code) { toast("Escribe el código de tu psicólogo/a."); return; }
+  if (!db || !S.uid) { toast("Disponible al ingresar con tu cuenta."); return; }
+  try {
+    const f = await findCode(code); if (!f) { toast("Código no reconocido. Revísalo con tu psicólogo/a."); return; }
+    const me = ME();
+    await F.setDoc(F.doc(db, "pros", f.proId, "patients", S.uid), toRemote(me));
+    await F.setDoc(F.doc(db, "users", S.uid), {proId: f.proId}, {merge: true});
+    try { await F.deleteDoc(F.doc(db, "pros", S.pro.id, "patients", S.uid)); } catch (e) { console.warn(e); }
+    S.user.proId = f.proId;
+    const ps = await F.getDoc(F.doc(db, "pros", f.proId)).catch(() => null);
+    S.pro = ps && ps.exists() ? {id: f.proId, ...ps.data()} : {id: f.proId, name: f.proName, code};
+    closeModal(); S.app.onboarded = false; S.app.step = 1; render(); toast(`Quedaste vinculado/a a ${f.proName}. Elige qué compartir.`);
+  } catch (e) { console.error(e); toast("No se pudo vincular. Inténtalo de nuevo."); }
+}
+async function deleteAccount() {
+  if (!confirm("¿Eliminar tu cuenta y todo tu contenido? Esta acción no se puede deshacer.")) return;
+  if (!db || !S.uid || !auth || !auth.currentUser) { toast("Disponible al ingresar con tu cuenta."); return; }
+  const uid = S.uid; S.deleting = true;
+  try {
+    const qs = await F.getDocs(F.collection(db, "users", uid, "private"));
+    const ids = []; qs.forEach(d => ids.push(d.id));
+    for (const id of ids) await F.deleteDoc(F.doc(db, "users", uid, "private", id));
+    if (S.pro && S.pro.id) { try { await F.deleteDoc(F.doc(db, "pros", S.pro.id, "patients", uid)); } catch (e) { console.warn(e); } }
+    await F.deleteDoc(F.doc(db, "users", uid));
+    await F.deleteUser(auth.currentUser);
+    closeModal(); toast("Tu cuenta fue eliminada. Gracias por haber sido parte."); go("presentacion");
+  } catch (e) {
+    console.error(e);
+    if (e && e.code === "auth/requires-recent-login") { toast("Tus datos se borraron. Por seguridad, vuelve a ingresar para terminar de eliminar la cuenta."); try { await F.signOut(auth); } catch (x) {} go("ingresar"); }
+    else { S.deleting = false; toast("No se pudo eliminar la cuenta. Inténtalo de nuevo."); }
+  }
+}
 
 /* ================= arranque ================= */
 $("#logo").src = LOGO;
