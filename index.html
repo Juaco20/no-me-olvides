@@ -190,6 +190,7 @@ textarea.notes{width:100%;min-height:90px;border:1px solid var(--line);border-ra
 .upl img{max-width:100%;border-radius:10px}
 
 .ck{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.4;margin:8px 0;font-weight:400}
+.av-pick{display:flex;gap:10px;align-items:center}.av-route{cursor:pointer;transition:transform .15s}.av-route:hover{transform:translateY(-2px)}
 .uplans{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}@media(max-width:700px){.uplans{grid-template-columns:1fr}}
 .ck input{width:17px;height:17px;flex:none;margin-top:1px;accent-color:var(--green)}
 .planbox{margin-top:12px;padding:12px;border-radius:12px;background:var(--cream);border:1px solid var(--line)}
@@ -561,7 +562,8 @@ const TYPES = {
   "Arte": {c: "#f2683c", bg: "#fde2d6", i: "◐"},
   "Lectura": {c: "#e04f73", bg: "#fde6ea", i: "❏"},
   "Música": {c: "#c48f00", bg: "#fdf1c4", i: "♪"},
-  "Cuerpo": {c: "#2f9a78", bg: "#dcf2e9", i: "◌"}
+  "Cuerpo": {c: "#2f9a78", bg: "#dcf2e9", i: "◌"},
+  "Audiovisual": {c: "#2b7bb9", bg: "#dcecf8", i: "▶"}
 };
 
 /* ================= biblioteca curada ================= */
@@ -575,6 +577,8 @@ const LIB = [
   {id:"a7", t:"Autorretrato sin rostro", type:"Arte", min:20, obj:["Autoestima","Identidad"], d:"Representarte sin dibujar tu cara: con objetos, formas, colores o palabras.", steps:["Haz una lista de 5 cosas que te definen.","Elige cómo representarlas visualmente.","Dibuja o arma tu autorretrato."], q:"¿Qué dejaste fuera y por qué?"},
   {id:"a8", t:"Playlist de mis emociones", type:"Música", min:15, obj:["Regulación emocional","Duelo"], d:"Armar una lista de 5 canciones que vayan de cómo te sientes hoy a cómo te gustaría sentirte.", steps:["Elige una canción que suene a tu ánimo actual.","Agrega tres de transición.","Cierra con una que suene a cómo quieres estar."], q:"¿Qué canción fue la más difícil de elegir?"},
   {id:"a9", t:"La carta que no se envía", type:"Escritura", min:20, obj:["Duelo","Ansiedad"], d:"Escribirle a alguien lo que no pudiste decir. La carta es para ti, no se manda.", steps:["Elige a quién va dirigida.","Escribe sin corregir durante 10 minutos.","Decide qué hacer con ella: guardarla, romperla o leerla en sesión."], q:"¿Cómo te sentiste al terminar?"},
+  {id:"a10", t:"Una película que te abrace", type:"Audiovisual", min:20, obj:["Soledad","Estrés"], d:"Elegir una película de la ruta audiovisual y verla como un ritual: sin celular y con algo rico a mano. Después, anotar la escena que te quedó dando vueltas.", steps:["Elige una película de la ruta «Cine, series y música para el alma».","Prepara el espacio: luz baja, celular lejos.","Mírala sin apuro. Puedes pausar cuando quieras.","Al terminar, escribe la escena que más te tocó."], q:"¿Qué escena te quedó dando vueltas y por qué?"},
+  {id:"a11", t:"Escucha con atención", type:"Audiovisual", min:10, obj:["Ansiedad","Regulación emocional"], d:"Escuchar una canción completa con los ojos cerrados, poniendo atención solo al sonido: instrumentos, voces, silencios.", steps:["Elige una canción de la ruta audiovisual.","Ponte audífonos y cierra los ojos.","Cada vez que la mente se vaya, vuelve a un instrumento.","Al terminar, anota tres palabras sobre cómo quedaste."], q:"¿Qué tres palabras describen cómo quedaste?"},
 ];
 const OBJS = ["Todos","Ansiedad","Estrés","Autoestima","Soledad","Duelo","Regulación emocional","Identidad"];
 const lib = id => LIB.find(a => a.id === id);
@@ -659,14 +663,14 @@ function fromRemote(id, r) {
 function toRemoteApp(a) {
   const keep = {onboarded: a.onboarded, step: a.step, consent: a.consent, answers: a.answers, profile: a.profile, joined: a.joined,
     journal: (a.journal || []).map(j => ({day: TODAYN - j.date, text: j.text, shared: !!j.shared})),
-    checkedDay: a.checkedToday ? TODAYN : null, mood: a.checkedToday ? a.mood : null, emos: a.checkedToday ? a.emos : [], garden: a.garden || {}, albumImported: !!a.albumImported};
+    checkedDay: a.checkedToday ? TODAYN : null, mood: a.checkedToday ? a.mood : null, emos: a.checkedToday ? a.emos : [], garden: a.garden || {}, albumImported: !!a.albumImported, avSeen: a.avSeen || []};
   return JSON.parse(JSON.stringify(keep));
 }
 function fromRemoteApp(r) {
   const a = defaultApp();
   if (!r) return a;
   Object.assign(a, {onboarded: !!r.onboarded, step: r.step || 1, consent: r.consent || a.consent, answers: r.answers || [], profile: r.profile || null, joined: r.joined || [],
-    journal: (r.journal || []).map(j => ({date: TODAYN - j.day, text: j.text, shared: !!j.shared})), garden: r.garden || {}, albumImported: !!r.albumImported});
+    journal: (r.journal || []).map(j => ({date: TODAYN - j.day, text: j.text, shared: !!j.shared})), garden: r.garden || {}, albumImported: !!r.albumImported, avSeen: r.avSeen || []});
   if (r.checkedDay === TODAYN) { a.checkedToday = true; a.mood = r.mood; a.emos = r.emos || []; }
   return a;
 }
@@ -1126,8 +1130,8 @@ const NOMI_KB = [
   {id: "flor", k: ["flor", "animo", "registro emocional", "como me siento", "emociones", "estado de animo"],
    a: "La **flor** es el registro emocional diario: el usuario elige cómo está y su flor cambia de color y forma. Toma segundos y, con el tiempo, va armando tu jardín: una forma visual de ver cómo has estado.",
    s: ["¿Qué actividades hay?"]},
-  {id: "act", k: ["actividad", "actividades", "biblioteca", "ejercicios", "tareas", "escritura", "arte", "musica", "lectura", "collage", "dibujo", "creativ"],
-   a: "La biblioteca tiene **actividades creativas de 5 a 25 minutos** en cinco tipos: escritura, arte, lectura, música y cuerpo. Están pensadas para trabajar ansiedad, estrés, autoestima, duelo, soledad o regulación emocional, sin necesidad de saber dibujar ni escribir bonito.",
+  {id: "act", k: ["actividad", "actividades", "biblioteca", "ejercicios", "tareas", "escritura", "arte", "musica", "lectura", "collage", "dibujo", "creativ", "pelicula", "peliculas", "serie", "series", "cine", "cancion", "audiovisual"],
+   a: "La biblioteca tiene **actividades creativas de 5 a 25 minutos** en seis tipos: escritura, arte, lectura, música, cuerpo y audiovisual (películas, series y canciones recomendadas). Están pensadas para trabajar ansiedad, estrés, autoestima, duelo, soledad o regulación emocional, sin necesidad de saber dibujar ni escribir bonito.",
    s: ["¿Cuánto cuesta?", "¿Hay talleres presenciales?"], act: ["biblio"]},
   {id: "sirve", k: ["ansiedad", "depresion", "estres", "duelo", "me sirve", "me ayuda", "me sirve para", "sirve para", "autoestima", "soledad", "angustia", "pena"],
    a: "Las actividades están pensadas para acompañar el **estrés, la ansiedad cotidiana o la soledad** a través del arte, la escritura, la lectura y la música. Son un espacio de cuidado, no un tratamiento. Si lo que sientes es muy intenso o no se pasa, lo mejor es consultar con un profesional de la salud.",
@@ -1656,7 +1660,7 @@ function vApp() {
   <button class="sos pac-sos" onclick="S.app.sheet='sos';render()">Necesito ayuda</button>
   ${a.sheet === "sos" ? appSOS() : ""}`;
 }
-function pacTab(k) { S.app.open = null; S.app.tab = k; render(); window.scrollTo(0, 0); }
+function pacTab(k) { S.app.open = null; S.app.route = null; S.app.tab = k; render(); window.scrollTo(0, 0); }
 
 const QUIZ = [
   {q:"Cuando tienes un mal día, ¿qué te ayuda más?", o:[["Escribir lo que me pasa","Escritura"],["Hacer algo con las manos","Arte"],["Perderme en una historia","Lectura"],["Poner música o moverme","Música"]]},
@@ -2073,11 +2077,46 @@ function appRutas() {
     {t:"Diario creativo de 21 días", d:"Cinco minutos al día para escribir, dibujar o pegar algo.", n:6, of:21, type:"Escritura"},
     {t:"Calmar la mente con color", d:"Diez ejercicios de arte para días de mucha carga.", n:2, of:10, type:"Arte"},
     {t:"Club de lectura: refugios", d:"Cuatro textos breves sobre volver a uno mismo.", n:0, of:4, type:"Lectura"},
+    {t:"Cine, series y música para el alma", d:"Películas, series y canciones que acompañan. Elige una y date el tiempo.", n:(S.app.avSeen || []).length, of:AV_PICKS.length, type:"Audiovisual", go:"av"},
   ];
+  if (S.app.route === "av") return appRutaAV();
   return `<div class="a-h">Rutas</div><div class="tiny muted">Caminos cortos, curados por expertos</div>
-    ${r.map(x => { const T = TYPES[x.type]; return `<div class="a-card"><span class="typ" style="color:${T.c}">${T.i} ${x.type}</span><div style="font-family:'Schoolbell',sans-serif;font-size:18px;font-weight:400">${x.t}</div><div class="tiny muted">${x.d}</div><div class="prog"><i style="width:${x.n / x.of * 100}%"></i></div><div class="tiny muted" style="margin-top:4px">${x.n} de ${x.of}</div></div>`; }).join("")}
+    ${r.map(x => { const T = TYPES[x.type]; return `<div class="a-card${x.go ? " av-route" : ""}"${x.go ? ` role="button" tabindex="0" onclick="S.app.route='${x.go}';render();window.scrollTo(0,0)"` : ""}><span class="typ" style="color:${T.c}">${T.i} ${x.type}${x.go ? ` <span class="pill" style="margin-left:6px">Nueva</span>` : ""}</span><div style="font-family:'Schoolbell',sans-serif;font-size:18px;font-weight:400">${x.t}</div><div class="tiny muted">${x.d}</div><div class="prog"><i style="width:${x.n / x.of * 100}%"></i></div><div class="tiny muted" style="margin-top:4px">${x.n} de ${x.of}</div></div>`; }).join("")}
     <div style="margin-top:16px"><b>Toda la biblioteca</b></div>
     ${LIB.map(x => taskBtn({a: x.id})).join("")}<div style="height:50px"></div>`;
+}
+const AV_PICKS = [
+  {k:"Películas", t:"Intensamente", m:"Pixar · 2015", w:"Para entender que la tristeza también tiene un rol."},
+  {k:"Películas", t:"Soul", m:"Pixar · 2020", w:"Sobre disfrutar lo cotidiano sin tener todo resuelto."},
+  {k:"Películas", t:"Perfect Days", m:"Wim Wenders · 2023", w:"La belleza de una rutina simple, vivida con atención."},
+  {k:"Películas", t:"El viaje de Chihiro", m:"Studio Ghibli · 2001", w:"Recordar quién eres cuando todo cambia alrededor."},
+  {k:"Películas", t:"La vida secreta de Walter Mitty", m:"Ben Stiller · 2013", w:"Salir de la cabeza y animarse a vivir."},
+  {k:"Series", t:"Ted Lasso", m:"Apple TV+", w:"Amabilidad, equipo y salud mental tratada con humor."},
+  {k:"Series", t:"Midnight Diner: Tokyo Stories", m:"Netflix", w:"Capítulos cortos y tranquilos, ideales antes de dormir."},
+  {k:"Series", t:"Bluey", m:"Disney+", w:"Sí, para adultos también: ternura y juego en 7 minutos."},
+  {k:"Series", t:"Planeta Tierra II", m:"BBC", w:"Naturaleza para bajar el ritmo y mirar con calma."},
+  {k:"Música", t:"Gracias a la vida", m:"Violeta Parra", w:"Un clásico chileno para agradecer lo pequeño."},
+  {k:"Música", t:"Hasta la raíz", m:"Natalia Lafourcade", w:"Sobre lo que nos sostiene y de dónde venimos."},
+  {k:"Música", t:"Nuvole Bianche", m:"Ludovico Einaudi", w:"Piano sereno para escribir o pintar."},
+  {k:"Música", t:"Clair de lune", m:"Claude Debussy", w:"Para respirar lento y soltar el día."},
+  {k:"Música", t:"Here Comes the Sun", m:"The Beatles", w:"Para recordar que los días grises pasan."}
+];
+function appRutaAV() {
+  const seen = S.app.avSeen || [], T = TYPES.Audiovisual;
+  const grp = ["Películas", "Series", "Música"];
+  return `<button class="back" onclick="S.app.route=null;render()">← Rutas</button>
+    <div class="a-card" style="background:${T.bg};border-color:transparent;margin-top:4px"><span class="typ" style="color:${T.c}">${T.i} Audiovisual</span><div class="a-h" style="font-size:22px">Cine, series y música para el alma</div>
+      <div style="font-size:14px">Una selección para acompañarte en días de estrés, ansiedad o soledad. Elige una, date el tiempo y después cuéntale a tu diario qué te dejó.</div>
+      <div class="prog"><i style="width:${seen.length / AV_PICKS.length * 100}%"></i></div><div class="tiny muted" style="margin-top:4px">${seen.length} de ${AV_PICKS.length}</div></div>
+    ${grp.map(g => `<div style="margin-top:16px"><b>${g}</b></div>${AV_PICKS.map((x, i) => x.k !== g ? "" : `<div class="a-card av-pick"><div style="flex:1"><b style="font-size:14px">${esc(x.t)}</b> <span class="tiny muted">· ${esc(x.m)}</span><div class="tiny muted">${esc(x.w)}</div></div><button class="btn sm ${seen.includes(i) ? "" : "ghost"}" onclick="avToggle(${i})">${seen.includes(i) ? "✓ " + (g === "Música" ? "Escuchada" : "Vista") : (g === "Música" ? "La escuché" : "La vi")}</button></div>`).join("")}`).join("")}
+    <div style="margin-top:16px"><b>Para hacer después</b></div>
+    ${taskBtn({a: "a10"})}${taskBtn({a: "a11"})}
+    <div class="a-card tiny muted">Recomendaciones curadas por el equipo, sin auspicios. Revisa la clasificación por edad y la plataforma donde está disponible cada título.</div><div style="height:50px"></div>`;
+}
+function avToggle(i) {
+  const a = S.app; a.avSeen = a.avSeen || []; const k = a.avSeen.indexOf(i);
+  if (k >= 0) a.avSeen.splice(k, 1); else { a.avSeen.push(i); const x = AV_PICKS[i]; a.journal.unshift({date: 0, text: `${x.k === "Música" ? "Escuché" : "Vi"} «${x.t}» (ruta audiovisual).`, shared: false}); toast("Anotado en tu diario. ¿Qué te dejó? Puedes escribirlo ahí."); }
+  render();
 }
 function appDiario() {
   const a = S.app;
