@@ -111,7 +111,7 @@ tr.click:hover td{background:#faf6ee}
 .codebox{font-family:"Schoolbell",sans-serif;font-size:40px;letter-spacing:.06em;padding:18px 24px;border:2px dashed var(--sage);border-radius:16px;display:inline-block;background:#fff}
 textarea.notes{width:100%;min-height:90px;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff;resize:vertical}
 
-/* ---------- APP PACIENTE ---------- */
+/* ---------- APP USUARIO ---------- */
 .pac-onb{max-width:500px;margin:8px auto;padding:18px 22px 24px}
 .pac-onb .scr,.pac-main .scr{overflow:visible;padding:0;flex:none}
 .pac-main{min-width:0}
@@ -648,7 +648,7 @@ function toRemote(p) {
 function fromRemote(id, r) {
   const mood = Array(14).fill(null);
   Object.entries(r.mood || {}).forEach(([k, v]) => { const i = Number(k) - (TODAYN - 13); if (i >= 0 && i < 14) mood[i] = v; });
-  return {id, name: r.name || "Paciente", color: r.color || "#8b74d6", obj: r.obj || "Por definir", since: r.since || "", next: r.next || "Por agendar", age: r.age || "",
+  return {id, name: r.name || "Usuario", color: r.color || "#8b74d6", obj: r.obj || "Por definir", since: r.since || "", next: r.next || "Por agendar", age: r.age || "",
     emos: r.emos || {}, sos: !!r.sos, lastActive: r.lastDay != null ? TODAYN - r.lastDay : 99, mood,
     done: (r.done || []).map(d => ({a: d.a, date: TODAYN - d.day, text: d.text || "", shared: !!d.shared, img: d.img || null})),
     assigned: (r.assigned || []).map(x => ({a: x.a, note: x.note || "", date: TODAYN - x.day})), notes: notesMap[id] || ""};
@@ -769,7 +769,7 @@ async function createProfile(uid, d) {
     await F.setDoc(F.doc(db, "codes", code), {proId: uid});
     const profile = {role: "pro", name: d.name, email: d.email};
     await F.setDoc(F.doc(db, "users", uid), profile);
-    return {profile, msg: `Cuenta creada. Tu código para invitar pacientes es ${code}.`};
+    return {profile, msg: `Cuenta creada. Tu código para invitar usuarios es ${code}.`};
   } else {
     const p = {id: uid, name: shortName(d.name), age: "", color: COLORS[Math.floor(Math.random() * COLORS.length)], obj: "Por definir", since: `${MESES[TODAY.getMonth()]} ${TODAY.getFullYear()}`, next: "Por agendar", mood: Array(14).fill(null), emos: {}, assigned: [], done: [], notes: "", lastActive: 0, sos: false};
     await F.setDoc(F.doc(db, "pros", d.proId, "patients", uid), toRemote(p));
@@ -804,17 +804,17 @@ function renderNav() {
   if (u && u.role === "pro") tabs.push(["panel","Mi panel"]);
   if (u && u.role === "pac") tabs.push(["app","Mi espacio"]);
   $("#nav").innerHTML = `<div class="tabs">${tabs.map(([k, l]) => `<button class="${S.view === k ? "on" : ""}" onclick="go('${k}')">${l}</button>`).join("")}</div>` +
-    (u ? `<div class="user"><span class="av" style="width:32px;height:32px;font-size:12px;background:var(--green)">${initials(u.name)}</span><span class="uname">${esc(u.name)}<small>${u.role === "pro" ? "Profesional" : "Paciente"}</small></span><button class="reset" onclick="logout()">Cerrar sesión</button></div>`
+    (u ? `<div class="user"><span class="av" style="width:32px;height:32px;font-size:12px;background:var(--green)">${initials(u.name)}</span><span class="uname">${esc(u.name)}<small>${u.role === "pro" ? "Profesional" : "Usuario"}</small></span><button class="reset" onclick="logout()">Cerrar sesión</button></div>`
      : S.authUser ? `<button class="reset" onclick="logout()">Cerrar sesión</button>`
      : `<button class="reset nav-centros" onclick="lpScroll('#lp-pros')">Para profesionales</button><button class="reset" onclick="go('ingresar')">Ingresar</button><button class="btn sm" onclick="go('registro')">Crear cuenta</button>`);
 }
-const DEMO_NOTE = `<div class="demo-warn"><b>Beta académica.</b> Usa solo datos de prueba: no ingreses información real de pacientes.</div>`;
+const DEMO_NOTE = `<div class="demo-warn"><b>Beta académica.</b> Usa solo datos de prueba: no ingreses información real de usuarios.</div>`;
 const GBTN = label => `<button class="gbtn" type="button" onclick="googleLogin()"><img class="glogo" src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="" width="18" height="18">${label}</button>`;
 function loadingView() { return `<div class="auth"><div class="card auth-card" style="text-align:center">${flower(4, 56)}<p class="muted">Cargando…</p></div></div>`; }
 function vLogin() {
   return `<div class="auth">
     <div class="card auth-card">
-      <div style="text-align:center">${logoImg(72)}<h2 style="font-size:26px;margin-top:10px">Ingresar</h2><p class="muted tiny" style="margin:4px 0 0">Para profesionales, centros y pacientes.</p></div>
+      <div style="text-align:center">${logoImg(72)}<h2 style="font-size:26px;margin-top:10px">Ingresar</h2><p class="muted tiny" style="margin:4px 0 0">Para profesionales, centros y usuarios.</p></div>
       ${GBTN("Continuar con Google")}
       <div class="or"><span>o con tu correo</span></div>
       <form onsubmit="event.preventDefault();doLogin()">
@@ -876,7 +876,7 @@ function roleFields(r, prefix) {
         <label>Código de tu profesional</label><input class="field" id="${prefix}-code" required placeholder="Ej: NMO-CF24" style="text-transform:uppercase" autocomplete="off">
         <div class="tiny muted" style="margin:-6px 0 10px">Te lo entrega tu psicólogo/a o tu centro de salud.</div>`;
 }
-function roleSeg(r) { return `<div class="seg" style="margin:16px 0 4px"><button type="button" class="${r.role === "pro" ? "on" : ""}" onclick="S.reg.role='pro';render()">Soy profesional o centro</button><button type="button" class="${r.role === "pac" ? "on" : ""}" onclick="S.reg.role='pac';render()">Soy paciente</button></div>`; }
+function roleSeg(r) { return `<div class="seg" style="margin:16px 0 4px"><button type="button" class="${r.role === "pro" ? "on" : ""}" onclick="S.reg.role='pro';render()">Soy profesional o centro</button><button type="button" class="${r.role === "pac" ? "on" : ""}" onclick="S.reg.role='pac';render()">Soy usuario</button></div>`; }
 function vRegistro() {
   const r = S.reg || (S.reg = {role: "pro"});
   return `<div class="auth">
@@ -956,13 +956,13 @@ async function loadDemoPatients() {
   const ex = seed().patients.filter(p => p.id !== "p1");
   try {
     for (const p of ex) await F.setDoc(F.doc(db, "pros", S.uid, "patients", "demo-" + p.id), toRemote(p));
-    toast("Cargamos 5 pacientes de ejemplo.");
+    toast("Cargamos 5 usuarios de ejemplo.");
   } catch (e) { console.error(e); toast("No se pudieron cargar los ejemplos."); }
 }
 async function removeDemoPatients() {
   try {
     for (const p of S.patients.filter(p => p.id.startsWith("demo-"))) await F.deleteDoc(F.doc(db, "pros", S.uid, "patients", p.id));
-    toast("Quitamos los pacientes de ejemplo.");
+    toast("Quitamos los usuarios de ejemplo.");
   } catch (e) { console.error(e); toast("No se pudieron quitar los ejemplos."); }
 }
 
@@ -1058,49 +1058,49 @@ const NOMI_KB = [
    a: "Soy **Nomi**, la mariposa asistente de No Me Olvides. Respondo dudas sobre la plataforma con información preparada por el equipo, así que no invento nada. Si algo no lo sé, te lo digo.",
    s: ["¿Qué es No Me Olvides?", "¿Cuánto cuesta?"]},
   {id: "saludo", k: ["hola", "buenas", "buenos dias", "buenas tardes", "buenas noches", "hey", "holi"], weak: true,
-   a: "¡Hola! Cuéntame qué te gustaría saber de No Me Olvides: cómo funciona, los planes, cómo sumar a tus pacientes o qué pasa con los datos.",
-   s: ["¿Qué es No Me Olvides?", "¿Cuánto cuesta?", "¿Cómo se suman mis pacientes?"]},
+   a: "¡Hola! Cuéntame qué te gustaría saber de No Me Olvides: cómo funciona, los planes, cómo sumar a tus usuarios o qué pasa con los datos.",
+   s: ["¿Qué es No Me Olvides?", "¿Cuánto cuesta?", "¿Cómo se suman mis usuarios?"]},
   {id: "gracias", k: ["gracias", "muchas gracias", "genial", "perfecto", "buenisimo", "excelente", "vale", "ok"], weak: true,
    a: "¡De nada! Si te quedó alguna duda, pregúntame cuando quieras. Y si quieres probarla, crear la cuenta es gratis.",
    s: ["¿Cómo empiezo?"], act: ["crear"]},
   {id: "que", k: ["que es", "de que se trata", "que hace", "para que sirve", "en que consiste", "no me olvides", "nmo", "explicame", "cuentame"],
-   a: "**No Me Olvides** es una plataforma de bienestar creativo que psicólogos, clínicas y centros de salud ofrecen a sus pacientes para acompañarlos entre sesiones. El paciente registra cada día cómo está con su “flor” y hace actividades creativas cortas. El profesional, con permiso del paciente, llega a la sesión con contexto en vez de partir desde cero.",
+   a: "**No Me Olvides** es una plataforma de bienestar creativo que psicólogos, clínicas y centros de salud ofrecen a sus usuarios para acompañarlos entre sesiones. El usuario registra cada día cómo está con su “flor” y hace actividades creativas cortas. El profesional, con permiso del usuario, llega a la sesión con contexto en vez de partir desde cero.",
    s: ["¿Cómo funciona?", "¿Qué actividades hay?", "¿Cuánto cuesta?"]},
   {id: "como", k: ["como funciona", "como se usa", "como empiezo", "como empezar", "pasos", "como parto", "funcionamiento", "como lo uso"],
-   a: "Funciona en tres pasos. **1)** El profesional crea su cuenta gratis y recibe un código de invitación. **2)** Comparte ese código con sus pacientes, por ejemplo por WhatsApp, y ellos crean su cuenta vinculada. **3)** El paciente registra su flor y hace actividades cuando quiere; el profesional ve las tendencias que el paciente decide compartir.",
+   a: "Funciona en tres pasos. **1)** El profesional crea su cuenta gratis y recibe un código de invitación. **2)** Comparte ese código con sus usuarios, por ejemplo por WhatsApp, y ellos crean su cuenta vinculada. **3)** El usuario registra su flor y hace actividades cuando quiere; el profesional ve las tendencias que el usuario decide compartir.",
    s: ["¿Cuánto cuesta?", "¿Qué ve el profesional?"], act: ["crear"]},
   {id: "precio", k: ["precio", "cuesta", "cuanto", "valor", "planes", "pagar", "pago", "suscripcion", "tarifa", "cobran", "mensualidad", "costo"],
-   a: "Para los pacientes, No Me Olvides **no tiene costo**: lo ofrece su psicólogo/a o su centro de salud. Los profesionales pueden **comenzar sin costo** con sus primeros pacientes y ver las opciones para crecer desde su panel. Para clínicas y centros preparamos una propuesta a la medida del equipo.",
-   s: ["Soy psicólogo/a, ¿cómo parto?", "Tengo un centro de salud", "¿El paciente paga?"], act: ["planes"]},
+   a: "Para los usuarios, No Me Olvides **no tiene costo**: lo ofrece su psicólogo/a o su centro de salud. Los profesionales pueden **comenzar sin costo** con sus primeros usuarios y ver las opciones para crecer desde su panel. Para clínicas y centros preparamos una propuesta a la medida del equipo.",
+   s: ["Soy psicólogo/a, ¿cómo parto?", "Tengo un centro de salud", "¿El usuario paga?"], act: ["planes"]},
   {id: "gratis", k: ["gratis", "gratuito", "free", "sin pagar", "plan gratis", "version gratis"],
-   a: "Para el paciente es **gratis**, siempre. Y si eres profesional, puedes **comenzar sin costo** con tus primeros pacientes; las opciones para ampliar tu cupo las ves dentro de tu panel. El botón de ayuda en crisis está incluido para todos.",
+   a: "Para el usuario es **gratis**, siempre. Y si eres profesional, puedes **comenzar sin costo** con tus primeros usuarios; las opciones para ampliar tu cupo las ves dentro de tu panel. El botón de ayuda en crisis está incluido para todos.",
    s: ["Soy psicólogo/a, ¿cómo parto?"], act: ["crear"]},
   {id: "pro", k: ["plan pro", "pro", "profesional independiente", "prueba de 14", "14 dias", "soy psicologo", "soy psicologa", "como parto", "soy terapeuta", "consulta particular"],
-   a: "Si eres psicólogo/a o terapeuta, crea tu **cuenta profesional**: comienzas sin costo, recibes tu código de invitación y puedes sumar a tus primeros pacientes de inmediato. Dentro de tu panel verás las opciones para ampliar tu cupo y la biblioteca completa.",
-   s: ["¿Cómo se suman mis pacientes?", "¿Qué ve el profesional?"], act: ["crear"]},
+   a: "Si eres psicólogo/a o terapeuta, crea tu **cuenta profesional**: comienzas sin costo, recibes tu código de invitación y puedes sumar a tus primeros usuarios de inmediato. Dentro de tu panel verás las opciones para ampliar tu cupo y la biblioteca completa.",
+   s: ["¿Cómo se suman mis usuarios?", "¿Qué ve el profesional?"], act: ["crear"]},
   {id: "centro", k: ["plan centro", "clinica", "clinicas", "centro de salud", "tengo un centro", "institucion", "equipo de", "varios profesionales", "empresa", "cesfam", "hospital"],
    a: "Para clínicas y centros preparamos una **propuesta a la medida**: panel para todo el equipo, reportes anónimos de uso y bienestar, e implementación acompañada con taller presencial. Déjanos tus datos en la sección **“¿Eres especialista en salud mental?”** y el equipo te contactará.",
-   s: ["¿Qué pasa con los datos?", "¿Cómo se suman los pacientes?"], act: ["centros"]},
+   s: ["¿Qué pasa con los datos?", "¿Cómo se suman los usuarios?"], act: ["centros"]},
   {id: "colabora", k: ["trabajar con ustedes", "trabajar con nosotros", "trabaja con", "colaborar", "colaboracion", "sumarme", "unirme", "postular", "especialista", "arteterapeuta", "musicoterapeuta", "crear actividades", "talleres", "facilitador", "red de"],
    a: "¡Nos encantaría! Si eres especialista en salud mental, arteterapia, música o escritura creativa, puedes sumarte a la **red de especialistas**: diseñar actividades, guiar talleres o ayudarnos a validar el programa. Déjanos tus datos en el formulario, opción **“Soy especialista”**.",
    s: ["¿Qué actividades hay?"], act: ["colabora"]},
-  {id: "pacientes", k: ["invit", "sumar", "suman", "agregar paciente", "mis pacientes", "codigo", "vincular", "vinculo", "como entra el paciente", "como se une"],
-   a: "Al crear tu cuenta de profesional recibes un **código de invitación**. Se lo compartes a tu paciente (por ejemplo por WhatsApp) y él crea su cuenta con ese código; así queda vinculado a ti. Para el paciente es gratis.",
-   s: ["¿Qué ve el profesional?", "¿El paciente paga?"], act: ["crear"]},
-  {id: "pacpaga", k: ["paciente paga", "pagan los pacientes", "le cobra al paciente", "cuesta para el paciente", "soy paciente"],
-   a: "Para el paciente No Me Olvides es **gratis**. Lo ofrece su psicólogo/a o su centro de salud. Si eres paciente, pídele el código de invitación a tu profesional para crear tu cuenta.",
+  {id: "usuarios", k: ["invit", "sumar", "suman", "agregar paciente", "mis pacientes", "codigo", "vincular", "vinculo", "como entra el paciente", "como se une", "agregar usuario", "mis usuarios", "como entra el usuario"],
+   a: "Al crear tu cuenta de profesional recibes un **código de invitación**. Se lo compartes a tu usuario (por ejemplo por WhatsApp) y él crea su cuenta con ese código; así queda vinculado a ti. Para el usuario es gratis.",
+   s: ["¿Qué ve el profesional?", "¿El usuario paga?"], act: ["crear"]},
+  {id: "pacpaga", k: ["paciente paga", "pagan los pacientes", "le cobra al paciente", "cuesta para el paciente", "soy paciente", "usuario paga", "pagan los usuarios", "le cobra al usuario", "cuesta para el usuario", "soy usuario"],
+   a: "Para el usuario No Me Olvides es **gratis**. Lo ofrece su psicólogo/a o su centro de salud. Si eres usuario, pídele el código de invitación a tu profesional para crear tu cuenta.",
    s: ["¿Qué actividades hay?", "¿Qué pasa con mis datos?"], act: ["crear"]},
   {id: "sinpsico", k: ["no tengo psicologo", "no tengo terapeuta", "sin psicologo", "sin codigo", "no tengo codigo"],
-   a: "No Me Olvides está pensada como complemento de un proceso con un profesional, por eso el paciente entra con el código de su psicólogo/a o centro. Si hoy no tienes uno, puedes pedir orientación en tu CESFAM o centro de salud más cercano.",
+   a: "No Me Olvides está pensada como complemento de un proceso con un profesional, por eso el usuario entra con el código de su psicólogo/a o centro. Si hoy no tienes uno, puedes pedir orientación en tu CESFAM o centro de salud más cercano.",
    s: ["¿Qué es No Me Olvides?"]},
   {id: "datos", k: ["datos", "privacidad", "privado", "seguro", "seguridad", "confidencial", "comparte", "compartir", "quien ve", "venden", "informacion personal", "mi diario"],
-   a: "La privacidad es central. El **diario personal del paciente es privado** salvo que él decida compartirlo, y el profesional solo ve lo que el paciente autoriza. Las notas de sesión del profesional también son privadas. No vendemos datos ni los usamos para publicidad.",
+   a: "La privacidad es central. El **diario personal del usuario es privado** salvo que él decida compartirlo, y el profesional solo ve lo que el usuario autoriza. Las notas de sesión del profesional también son privadas. No vendemos datos ni los usamos para publicidad.",
    s: ["¿Qué ve el profesional?", "¿Es una terapia?"]},
-  {id: "ve", k: ["que ve el profesional", "que ve el psicologo", "seguimiento", "panel", "monitorear", "ver a mis pacientes", "reportes", "estadisticas", "tendencias"],
-   a: "Con permiso del paciente, el profesional ve la **tendencia de ánimo** (la flor de cada día), las actividades hechas y las reflexiones que el paciente decide compartir. Puede asignar actividades y tomar notas privadas, así la sesión parte con contexto.",
+  {id: "ve", k: ["que ve el profesional", "que ve el psicologo", "seguimiento", "panel", "monitorear", "ver a mis pacientes", "reportes", "estadisticas", "tendencias", "ver a mis usuarios"],
+   a: "Con permiso del usuario, el profesional ve la **tendencia de ánimo** (la flor de cada día), las actividades hechas y las reflexiones que el usuario decide compartir. Puede asignar actividades y tomar notas privadas, así la sesión parte con contexto.",
    s: ["¿Qué actividades hay?", "¿Cuánto cuesta?"]},
   {id: "flor", k: ["flor", "animo", "registro emocional", "como me siento", "emociones", "estado de animo"],
-   a: "La **flor** es el registro emocional diario: el paciente elige cómo está y su flor cambia de color y forma. Toma segundos y, con el tiempo, muestra tendencias que el paciente y su profesional pueden conversar en sesión.",
+   a: "La **flor** es el registro emocional diario: el usuario elige cómo está y su flor cambia de color y forma. Toma segundos y, con el tiempo, muestra tendencias que el usuario y su profesional pueden conversar en sesión.",
    s: ["¿Qué actividades hay?"]},
   {id: "act", k: ["actividad", "actividades", "biblioteca", "ejercicios", "tareas", "escritura", "arte", "musica", "lectura", "collage", "dibujo", "creativ"],
    a: "La biblioteca tiene **actividades creativas de 5 a 25 minutos** en cinco tipos: escritura, arte, lectura, música y cuerpo. Están pensadas para trabajar ansiedad, estrés, autoestima, duelo, soledad o regulación emocional, sin necesidad de saber dibujar ni escribir bonito.",
@@ -1113,7 +1113,7 @@ const NOMI_KB = [
    s: ["¿Cómo funciona?"]},
   {id: "cuenta", k: ["crear cuenta", "registrarme", "registro", "inscribirme", "google", "contrasena", "clave", "ingresar", "iniciar sesion", "login", "olvide"],
    a: "Puedes crear tu cuenta en un minuto con tu correo o con Google. Los profesionales eligen su región, comuna y centro de salud desde el registro oficial del Minsal. Si olvidaste tu contraseña, en la pantalla de ingreso puedes pedir un correo para cambiarla.",
-   s: ["¿Cómo se suman mis pacientes?"], act: ["crear", "ingresar"]},
+   s: ["¿Cómo se suman mis usuarios?"], act: ["crear", "ingresar"]},
   {id: "demo", k: ["demo", "contacto", "contactar", "hablar con alguien", "ventas", "correo", "telefono", "whatsapp", "reunion", "cotizar", "cotizacion"],
    a: "Para conversar sobre una implementación en tu centro, déjanos tus datos en la sección **“¿Eres especialista en salud mental?”** y el equipo te contactará. Si eres profesional independiente, lo más rápido es crear tu cuenta gratis y probarla.",
    s: ["¿Qué incluye el plan Centro?"], act: ["centros"]},
@@ -1127,8 +1127,8 @@ const NOMI_KB = [
    a: "Por ahora es una **web** que funciona bien en el celular, sin descargar nada: basta con abrir la página e ingresar. Más adelante podría tener app propia.",
    s: ["¿Cómo funciona?"]}
 ];
-const NOMI_SUG = ["¿Qué es No Me Olvides?", "¿Cuánto cuesta?", "¿Cómo se suman mis pacientes?", "¿Qué pasa con los datos?"];
-const NOMI_HELLO = {role: "assistant", content: "Hola, soy **Nomi**. Te cuento cómo funciona No Me Olvides, los planes o cómo sumar a tus pacientes. ¿Qué te gustaría saber?", s: NOMI_SUG};
+const NOMI_SUG = ["¿Qué es No Me Olvides?", "¿Cuánto cuesta?", "¿Cómo se suman mis usuarios?", "¿Qué pasa con los datos?"];
+const NOMI_HELLO = {role: "assistant", content: "Hola, soy **Nomi**. Te cuento cómo funciona No Me Olvides, los planes o cómo sumar a tus usuarios. ¿Qué te gustaría saber?", s: NOMI_SUG};
 const nomiNorm = t => " " + t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9*]+/g, " ").trim() + " ";
 function nomiAnswer(q) {
   const t = nomiNorm(q);
@@ -1140,7 +1140,7 @@ function nomiAnswer(q) {
     if (sc > score) { score = sc; best = it; }
   }
   if (best) return {role: "assistant", content: best.a, s: best.s || [], act: best.act || []};
-  return {role: "assistant", content: "Esa no la tengo clara todavía. Puedo contarte cómo funciona No Me Olvides, los planes, la privacidad o cómo sumar pacientes. Si es algo más específico, crea tu cuenta gratis o, si eres un centro o especialista, escríbenos desde la sección “¿Eres especialista en salud mental?”.", s: NOMI_SUG.slice(0, 3), act: ["centros"]};
+  return {role: "assistant", content: "Esa no la tengo clara todavía. Puedo contarte cómo funciona No Me Olvides, los planes, la privacidad o cómo sumar usuarios. Si es algo más específico, crea tu cuenta gratis o, si eres un centro o especialista, escríbenos desde la sección “¿Eres especialista en salud mental?”.", s: NOMI_SUG.slice(0, 3), act: ["centros"]};
 }
 const nomiAvatar = (s = 34) => `<img class="nomi-av" src="${(document.querySelector('link[rel="icon"]') || {}).href || ""}" alt="" width="${s}" height="${s}">`;
 const nomiFmt = t => esc(t).replace(/\\\*/g, "*").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\n/g, "<br>");
@@ -1291,7 +1291,7 @@ function vPresentacion() {
   <div class="lp-ribbon-wrap r1">${ribbon("tu proceso también ocurre entre sesiones", "M-40,200 C220,40 420,40 560,150 S880,250 1040,110 S1380,10 1640,120", "rb1")}</div>
 
   <section class="lp-for">
-    ${[["libreta","Para psicólogos","Tareas creativas listas para asignar y sesiones que parten con contexto."],["flor","Para clínicas y centros","Un beneficio visible para tus pacientes y reportes anónimos de uso."],["nota","Para pacientes","Un espacio propio para crear, registrar cómo estás y no sentirte solo."]].map(([k, t, d]) => `
+    ${[["libreta","Para psicólogos","Tareas creativas listas para asignar y sesiones que parten con contexto."],["flor","Para clínicas y centros","Un beneficio visible para tus usuarios y reportes anónimos de uso."],["nota","Para usuarios","Un espacio propio para crear, registrar cómo estás y no sentirte solo."]].map(([k, t, d]) => `
       <div class="lp-for-card"><div class="lp-for-img">${sticker(k, 92)}</div><div><h3>${t}</h3><p>${d}</p></div></div>`).join("")}
   </section>
 
@@ -1301,9 +1301,9 @@ function vPresentacion() {
     <div class="lp-why-st w2">${badge("HECHO EN CHILE · HECHO EN CHILE · ", "#fde6ea", "#8b74d6", 100, false)}</div>
     <h2 class="lp-display lp-why-h">Pensamos en todo<br>lo que pasa entre sesiones</h2>
     <div class="lp-cards">
-      ${[["01","Continuidad real","El paciente registra cómo está su “flor” cada día y el profesional llega a la sesión con contexto, no desde cero.","#8b74d6","#fff"],
+      ${[["01","Continuidad real","El usuario registra cómo está su “flor” cada día y el profesional llega a la sesión con contexto, no desde cero.","#8b74d6","#fff"],
          ["02","Arte que acompaña","Escritura, collage, lectura y música en vez de formularios clínicos. Menos estigma, más ganas de volver.","#f2683c","#fff"],
-         ["03","Tú decides qué compartir","El paciente elige qué ve su profesional. El diario y las notas de sesión son privados.","#f38aa0","#3b2626"],
+         ["03","Tú decides qué compartir","El usuario elige qué ve su profesional. El diario y las notas de sesión son privados.","#f38aa0","#3b2626"],
          ["04","Ayuda siempre a mano","Botón de ayuda visible con la línea *4141 y el 131. La seguridad no se cobra en ningún plan.","#f8d34a","#3b2626"]].map(([n, t, d, bg, fg], i) => `
         <div class="lp-card" style="background:${bg};color:${fg};--rot:${[-4, 3, -2, 4][i]}deg">
           <span class="lp-num" style="color:${fg}">${n}</span>
@@ -1314,7 +1314,7 @@ function vPresentacion() {
     </div>
   </section>
 
-  <div class="lp-ribbon-wrap r2">${ribbon("una biblioteca creativa donde cada paciente encuentra lo suyo", "M-40,60 C260,220 520,220 700,120 S1000,0 1160,120 S1420,240 1640,90", "rb2")}</div>
+  <div class="lp-ribbon-wrap r2">${ribbon("una biblioteca creativa donde cada usuario encuentra lo suyo", "M-40,60 C260,220 520,220 700,120 S1000,0 1160,120 S1420,240 1640,90", "rb2")}</div>
 
   <section class="lp-libsec">
     <h2 class="lp-display lp-sec-h">Biblioteca</h2>
@@ -1324,7 +1324,7 @@ function vPresentacion() {
   <section class="lp-how">
     <h2 class="lp-display lp-sec-h">Así funciona</h2>
     <div class="lp-steps">
-      ${[["1","El profesional invita","Comparte su código o un link por WhatsApp. Su paciente entra gratis.","#fde6ea"],["2","El paciente crea","Registra su flor y hace actividades de 5 a 25 minutos, cuando quiera.","#fdf1c4"],["3","La sesión parte con contexto","Con permiso del paciente, el profesional ve tendencias y reflexiones.","#ece6fb"]].map(([n, t, d, bg]) => `
+      ${[["1","El profesional invita","Comparte su código o un link por WhatsApp. Su usuario entra gratis.","#fde6ea"],["2","El usuario crea","Registra su flor y hace actividades de 5 a 25 minutos, cuando quiera.","#fdf1c4"],["3","La sesión parte con contexto","Con permiso del usuario, el profesional ve tendencias y reflexiones.","#ece6fb"]].map(([n, t, d, bg]) => `
         <div class="lp-step" style="background:${bg}"><span class="lp-step-n lp-display">${n}</span><h3>${t}</h3><p>${d}</p></div>`).join("")}
     </div>
   </section>
@@ -1332,13 +1332,13 @@ function vPresentacion() {
   <section class="lp-plans" id="lp-pros">
     <span class="lp-pill">para especialistas en salud mental</span>
     <h2 class="lp-display lp-sec-h" style="margin-top:14px">¿Eres especialista en salud mental?</h2>
-    <p class="lp-sub">Trabaja con nosotros. No Me Olvides crece de la mano de psicólogos, terapeutas y centros de salud que quieren acompañar mejor a sus pacientes entre sesiones.</p>
+    <p class="lp-sub">Trabaja con nosotros. No Me Olvides crece de la mano de psicólogos, terapeutas y centros de salud que quieren acompañar mejor a sus usuarios entre sesiones.</p>
     <div class="lp-plan-row">
-      <div class="lp-plan" style="background:#fffaf4;--rot:-2deg"><span class="lp-pill">Psicólogos y terapeutas</span><h3 class="lp-display">Ofrécelo a tus pacientes</h3><p>Crea tu cuenta, invita a tus pacientes con un código y llega a cada sesión con contexto.</p><ul><li>El ánimo y las actividades de tus pacientes, solo con su permiso</li><li>Una biblioteca creativa para asignar entre sesiones</li><li>Comienzas sin costo con tus primeros pacientes</li></ul><button class="lp-btn" onclick="go('registro')">Crear cuenta profesional</button></div>
-      <div class="lp-plan" style="background:#f38aa0;--rot:2deg"><span class="lp-pill dark">Clínicas y centros</span><h3 class="lp-display">Llévalo a tu equipo</h3><p>Un programa de acompañamiento creativo para todos tus pacientes, con una propuesta a la medida de tu centro.</p><ul><li>Panel para todo el equipo</li><li>Reportes anónimos de uso y bienestar</li><li>Implementación acompañada y taller presencial</li></ul><button class="lp-btn" onclick="lpLead('centro')">Conversemos</button></div>
+      <div class="lp-plan" style="background:#fffaf4;--rot:-2deg"><span class="lp-pill">Psicólogos y terapeutas</span><h3 class="lp-display">Ofrécelo a tus usuarios</h3><p>Crea tu cuenta, invita a tus usuarios con un código y llega a cada sesión con contexto.</p><ul><li>El ánimo y las actividades de tus usuarios, solo con su permiso</li><li>Una biblioteca creativa para asignar entre sesiones</li><li>Comienzas sin costo con tus primeros usuarios</li></ul><button class="lp-btn" onclick="go('registro')">Crear cuenta profesional</button></div>
+      <div class="lp-plan" style="background:#f38aa0;--rot:2deg"><span class="lp-pill dark">Clínicas y centros</span><h3 class="lp-display">Llévalo a tu equipo</h3><p>Un programa de acompañamiento creativo para todos tus usuarios, con una propuesta a la medida de tu centro.</p><ul><li>Panel para todo el equipo</li><li>Reportes anónimos de uso y bienestar</li><li>Implementación acompañada y taller presencial</li></ul><button class="lp-btn" onclick="lpLead('centro')">Conversemos</button></div>
       <div class="lp-plan" style="background:#8b74d6;color:#fff;--rot:-1.5deg"><span class="lp-pill">Red de especialistas</span><h3 class="lp-display">Crea con nosotros</h3><p>¿Eres psicólogo/a, arteterapeuta, musicoterapeuta o facilitador/a? Súmate a la red que da vida a No Me Olvides.</p><ul><li>Diseña actividades para la biblioteca</li><li>Guía talleres y círculos de la comunidad</li><li>Sé parte del equipo que valida el programa</li></ul><button class="lp-btn" onclick="lpLead('colabora')">Quiero colaborar</button></div>
     </div>
-    <div class="lp-pac-note">${flowerArtSvg()}<span><b>¿Eres paciente?</b> No Me Olvides no tiene costo para ti. Tu psicólogo/a o tu centro de salud te entrega el código para entrar.</span></div>
+    <div class="lp-pac-note">${flowerArtSvg()}<span><b>¿Te invitó tu psicólogo/a o tu centro?</b> Para ti No Me Olvides no tiene costo: pídele tu código para entrar.</span></div>
   </section>
 
   ${lpCentros()}
@@ -1346,7 +1346,7 @@ function vPresentacion() {
   <section class="lp-final">
     <div class="lp-final-st">${sticker("libro", 150)}</div>
     <h2 class="lp-display">Que nadie se olvide<br>de quién es</h2>
-    <p>Crea tu cuenta en un minuto. Si eres paciente, pídele el código a tu psicólogo/a.</p>
+    <p>Crea tu cuenta en un minuto. Si eres usuario, pídele el código a tu psicólogo/a.</p>
     <div class="lp-hero-cta">${cta}</div>
   </section>
 
@@ -1375,24 +1375,24 @@ function upgradeModal(focus) {
   const row = (l, g, p, c) => `<tr><td>${l}</td><td>${g}</td><td>${p}</td><td>${c}</td></tr>`;
   const y = `<span style="color:var(--green2);font-weight:600">✓</span>`, n = `<span class="muted">—</span>`;
   $("#modal-root").innerHTML = `<div class="modal" onclick="if(event.target===this)closeModal()"><div class="in" style="max-width:820px">
-    <div class="row" style="justify-content:space-between"><h3 style="font-size:24px">${focus === "centro" ? "No Me Olvides para centros" : "Acompaña a todos tus pacientes"}</h3><button class="reset" onclick="closeModal()">Cerrar</button></div>
+    <div class="row" style="justify-content:space-between"><h3 style="font-size:24px">${focus === "centro" ? "No Me Olvides para centros" : "Acompaña a todos tus usuarios"}</h3><button class="reset" onclick="closeModal()">Cerrar</button></div>
     <p class="muted" style="margin:4px 0 14px">Precios referenciales en CLP, a validar en el piloto.</p>
     <div class="plans">
-      <div class="card plan"><div class="muted">Gratis</div><div class="price">$0</div><div class="tiny muted">Para probar con pocos pacientes</div>${S.pro.plan === "gratis" ? `<button class="btn ghost sm" disabled>Tu plan actual</button>` : `<button class="btn ghost sm" onclick="setPlan('gratis')">Volver a Gratis</button>`}</div>
+      <div class="card plan"><div class="muted">Gratis</div><div class="price">$0</div><div class="tiny muted">Para probar con pocos usuarios</div>${S.pro.plan === "gratis" ? `<button class="btn ghost sm" disabled>Tu plan actual</button>` : `<button class="btn ghost sm" onclick="setPlan('gratis')">Volver a Gratis</button>`}</div>
       <div class="card plan" style="border:2px solid var(--green)"><span class="pill" style="position:absolute;top:-11px;left:16px;background:var(--green);color:#fff">Recomendado</span><div class="muted">Pro</div><div class="price">$19.990<span> /mes</span></div><div class="tiny muted">Profesional independiente</div><button class="btn sm" onclick="setPlan('pro')">${S.pro.plan === "pro" ? "Tu plan actual" : "Probar 14 días gratis"}</button></div>
       <div class="card plan"><div class="muted">Centro</div><div class="price">$14.990<span> /prof./mes</span></div><div class="tiny muted">Clínicas y centros, desde 5 profesionales</div><button class="btn ghost sm" onclick="centroForm()">Solicitar demo</button></div>
     </div>
     <table class="cmp" style="margin-top:16px"><thead><tr><th></th><th>Gratis</th><th>Pro</th><th>Centro</th></tr></thead><tbody>
-      ${row("Pacientes activos","3","Hasta 25","Ilimitados")}
+      ${row("Usuarios activos","3","Hasta 25","Ilimitados")}
       ${row("Actividades en la biblioteca","4 básicas","Todas (+ nuevas cada mes)","Todas + personalizadas")}
-      ${row("Check-in diario del paciente", y, y, y)}
+      ${row("Check-in diario del usuario", y, y, y)}
       ${row("Historial de ánimo","7 días","Completo","Completo")}
       ${row("Señales para la próxima sesión", n, y, y)}
-      ${row("Notas privadas por paciente", n, y, y)}
+      ${row("Notas privadas por usuario", n, y, y)}
       ${row("Mensaje personalizado al asignar", n, y, y)}
       ${row("Panel de coordinación del equipo", n, n, y)}
       ${row("Reportes agregados y anónimos", n, n, y)}
-      ${row("Taller presencial para pacientes", n, n, "Trimestral")}
+      ${row("Taller presencial para usuarios", n, n, "Trimestral")}
       ${row("Marca del centro en la app", n, n, y)}
     </tbody></table>
   </div></div>`;
@@ -1413,11 +1413,11 @@ function centroForm() {
 function vPanel() {
   const allSignals = S.patients.filter(p => !patLocked(p)).flatMap(p => signals(p).map(s => ({...s, p})));
   const nAlert = allSignals.filter(s => s.lv === "alta" || s.lv === "media").length;
-  const tabs = [["resumen","Resumen"],["pacientes","Pacientes"],["biblioteca","Biblioteca"],["invitar","Invitar pacientes"]];
+  const tabs = [["resumen","Resumen"],["usuarios","Usuarios"],["biblioteca","Biblioteca"],["invitar","Invitar usuarios"]];
   if (S.pro.plan === "centro") tabs.push(["equipo","Equipo del centro"]);
   let body = "";
   if (S.proTab === "resumen") body = proResumen(allSignals);
-  else if (S.proTab === "pacientes") body = S.proPatient ? proDetalle(P(S.proPatient)) : proLista();
+  else if (S.proTab === "usuarios") body = S.proPatient ? proDetalle(P(S.proPatient)) : proLista();
   else if (S.proTab === "biblioteca") body = proBiblioteca();
   else if (S.proTab === "equipo") body = proEquipo();
   else body = proInvitar();
@@ -1428,19 +1428,19 @@ function vPanel() {
       <nav>${tabs.map(([k, l]) => `<button class="${S.proTab === k ? "on" : ""}" onclick="proGo('${k}')">${l}${k === "resumen" && nAlert && !isFree() ? `<span class="badge">${nAlert}</span>` : ""}</button>`).join("")}</nav>
       <div class="planbox">
         <div class="row" style="justify-content:space-between"><b style="font-size:13px">Plan ${pl.n}</b>${isFree() ? "" : `<span class="pill">Activo</span>`}</div>
-        ${isFree() ? `<div class="tiny muted" style="margin-top:4px">${used} de ${pl.cupo} pacientes</div><div class="bar" style="width:100%;margin-top:6px"><i style="width:${used / pl.cupo * 100}%;background:${used >= pl.cupo ? "var(--rose)" : "var(--green2)"}"></i></div>
-        ${S.patients.length > pl.cupo ? `<div class="tiny" style="margin-top:8px">${S.patients.length - pl.cupo} pacientes esperando cupo</div>` : ""}
-        <button class="btn sm" style="width:100%;margin-top:10px" onclick="upgradeModal()">Mejorar a Pro</button>` : `<div class="tiny muted" style="margin-top:4px">${S.patients.length} pacientes activos</div>`}
+        ${isFree() ? `<div class="tiny muted" style="margin-top:4px">${used} de ${pl.cupo} usuarios</div><div class="bar" style="width:100%;margin-top:6px"><i style="width:${used / pl.cupo * 100}%;background:${used >= pl.cupo ? "var(--rose)" : "var(--green2)"}"></i></div>
+        ${S.patients.length > pl.cupo ? `<div class="tiny" style="margin-top:8px">${S.patients.length - pl.cupo} usuarios esperando cupo</div>` : ""}
+        <button class="btn sm" style="width:100%;margin-top:10px" onclick="upgradeModal()">Mejorar a Pro</button>` : `<div class="tiny muted" style="margin-top:4px">${S.patients.length} usuarios activos</div>`}
       </div>
       <div class="demo-sw"><div class="tiny muted" style="margin-bottom:6px">Modo presentación</div>
-        ${S.patients.some(p => p.id.startsWith("demo-")) ? `<button class="reset" style="width:100%;margin-bottom:8px" onclick="removeDemoPatients()">Quitar pacientes de ejemplo</button>` : `<button class="reset" style="width:100%;margin-bottom:8px" onclick="loadDemoPatients()">Cargar pacientes de ejemplo</button>`}
+        ${S.patients.some(p => p.id.startsWith("demo-")) ? `<button class="reset" style="width:100%;margin-bottom:8px" onclick="removeDemoPatients()">Quitar usuarios de ejemplo</button>` : `<button class="reset" style="width:100%;margin-bottom:8px" onclick="loadDemoPatients()">Cargar usuarios de ejemplo</button>`}
         <div class="tiny muted" style="margin-bottom:6px">Ver plan como</div><div class="seg">${Object.entries(PLANS).map(([k, v]) => `<button class="${S.pro.plan === k ? "on" : ""}" onclick="S.pro.plan='${k}';if(S.proTab==='equipo'&&'${k}'!=='centro')S.proTab='resumen';render()">${v.n}</button>`).join("")}</div></div>
     </aside>
     <section>${body}</section>
   </div>`;
 }
 function proGo(t) { S.proTab = t; S.proPatient = null; render(); }
-function openPatient(id) { const p = P(id); if (patLocked(p)) { upgradeModal(); return; } S.proTab = "pacientes"; S.proPatient = id; render(); window.scrollTo(0, 0); }
+function openPatient(id) { const p = P(id); if (patLocked(p)) { upgradeModal(); return; } S.proTab = "usuarios"; S.proPatient = id; render(); window.scrollTo(0, 0); }
 
 function proResumen(allSignals) {
   const ps = S.patients.filter(p => !patLocked(p));
@@ -1453,18 +1453,18 @@ function proResumen(allSignals) {
   const waiting = S.patients.length - ps.length;
   return `
   <div class="row" style="justify-content:space-between;margin-bottom:16px;flex-wrap:wrap">
-    <div><h2 style="font-size:28px">Hola, ${esc(firstName(S.pro.name))}</h2><div class="muted">${cap(longDate())} · ${S.patients.length} paciente${S.patients.length === 1 ? "" : "s"} vinculado${S.patients.length === 1 ? "" : "s"} · Código ${S.pro.code}</div></div>
+    <div><h2 style="font-size:28px">Hola, ${esc(firstName(S.pro.name))}</h2><div class="muted">${cap(longDate())} · ${S.patients.length} usuario${S.patients.length === 1 ? "" : "s"} vinculado${S.patients.length === 1 ? "" : "s"} · Código ${S.pro.code}</div></div>
   </div>
-  ${isFree() && waiting ? `<div class="upsell"><div style="flex:1"><b>${waiting} pacientes aceptaron tu invitación y están esperando cupo.</b><div class="tiny" style="opacity:.85">El plan Gratis acompaña hasta 3. Con Pro sigues a hasta 25 y ves las señales antes de cada sesión.</div></div><button class="btn" style="background:#fff;color:var(--ink)" onclick="upgradeModal()">Probar Pro 14 días gratis</button></div>` : ""}
+  ${isFree() && waiting ? `<div class="upsell"><div style="flex:1"><b>${waiting} usuarios aceptaron tu invitación y están esperando cupo.</b><div class="tiny" style="opacity:.85">El plan Gratis acompaña hasta 3. Con Pro sigues a hasta 25 y ves las señales antes de cada sesión.</div></div><button class="btn" style="background:#fff;color:var(--ink)" onclick="upgradeModal()">Probar Pro 14 días gratis</button></div>` : ""}
   <div class="kpis">
-    <div class="card kpi"><div class="v">${active}<span class="muted" style="font-size:16px"> / ${ps.length}</span></div><div class="l">Pacientes activos (últimos 3 días)</div></div>
-    <div class="card kpi"><div class="v">${adh}%</div><div class="l">Adherencia promedio semanal</div></div>
+    <div class="card kpi"><div class="v">${active}<span class="muted" style="font-size:16px"> / ${ps.length}</span></div><div class="l">Usuarios activos (últimos 3 días)</div></div>
+    <div class="card kpi"><div class="v">${adh}%</div><div class="l">Constancia promedio semanal</div></div>
     <div class="card kpi"><div class="v">${acts}</div><div class="l">Actividades completadas esta semana</div></div>
     <div class="card kpi"><div class="v">${(() => { const v = ps.flatMap(p => p.mood.slice(7).filter(x => x != null)); return v.length ? avg(v).toFixed(1) : "–"; })()}</div><div class="l">Ánimo promedio (escala 1–5)</div></div>
   </div>
   <div class="two">
     <div class="card">
-      <div class="panel-h"><h3>Pacientes</h3><button class="btn sm ghost" onclick="proGo('pacientes')">Ver todos</button></div>
+      <div class="panel-h"><h3>Usuarios</h3><button class="btn sm ghost" onclick="proGo('usuarios')">Ver todos</button></div>
       ${tablaPacientes()}
     </div>
     <div class="card">
@@ -1476,8 +1476,8 @@ function proResumen(allSignals) {
   </div>`;
 }
 function tablaPacientes() {
-  if (!S.patients.length) return `<div class="signal muted" style="padding:18px">Aún no tienes pacientes. Comparte tu código <b>${S.pro.code}</b> desde <a href="#" onclick="event.preventDefault();proGo('invitar')">Invitar pacientes</a>, o carga pacientes de ejemplo desde el menú lateral.</div>`;
-  return `<table><thead><tr><th>Paciente</th><th>Ánimo 14 días</th><th>Adherencia</th><th>Últ. actividad</th></tr></thead><tbody>
+  if (!S.patients.length) return `<div class="signal muted" style="padding:18px">Aún no tienes usuarios. Comparte tu código <b>${S.pro.code}</b> desde <a href="#" onclick="event.preventDefault();proGo('invitar')">Invitar usuarios</a>, o carga usuarios de ejemplo desde el menú lateral.</div>`;
+  return `<table><thead><tr><th>Usuario</th><th>Ánimo 14 días</th><th>Constancia</th><th>Últ. actividad</th></tr></thead><tbody>
   ${S.patients.map(p => { const ad = adherence(p); const lk = patLocked(p); return `<tr class="click ${lk ? "locked" : ""}" onclick="openPatient('${p.id}')">
     <td><div class="row"><div class="av" style="background:${lk ? "#bdb6a8" : p.color};width:32px;height:32px;font-size:12px">${p.name.split(" ").map(x => x[0]).join("")}</div><div><b>${esc(p.name)}</b><div class="tiny muted">${lk ? "Esperando cupo" : esc(p.obj)}</div></div></div></td>
     ${lk ? `<td colspan="3"><span class="pill" style="background:#f3eee3;color:var(--mute)">${LOCK} Disponible con Pro</span></td>` : `
@@ -1487,7 +1487,7 @@ function tablaPacientes() {
   </tbody></table>`;
 }
 function proLista() {
-  return `<h2 style="font-size:28px;margin-bottom:14px">Pacientes</h2><div class="card">${tablaPacientes()}</div>`;
+  return `<h2 style="font-size:28px;margin-bottom:14px">Usuarios</h2><div class="card">${tablaPacientes()}</div>`;
 }
 function proDetalle(p) {
   const sig = signals(p);
@@ -1498,7 +1498,7 @@ function proDetalle(p) {
   const sosSig = sig.filter(s => s.lv === "alta");
   const pv = isFree() ? {...p, mood: p.mood.map((v, i) => i < 7 ? null : v)} : p;
   return `
-  <button class="back" onclick="proGo('pacientes')">← Pacientes</button>
+  <button class="back" onclick="proGo('usuarios')">← Usuarios</button>
   <div class="card det-head">
     <div class="av" style="background:${p.color};width:54px;height:54px;font-size:18px">${p.name.split(" ").map(x => x[0]).join("")}</div>
     <div style="flex:1"><h2 style="font-size:24px">${esc(p.name)}</h2><div class="muted tiny">${p.age ? p.age + " años · " : ""}Foco: ${esc(p.obj)} · En la plataforma desde ${p.since} · Próxima sesión: ${p.next}</div></div>
@@ -1526,7 +1526,7 @@ function assignModal(pid) {
   $("#modal-root").innerHTML = `<div class="modal" onclick="if(event.target===this)closeModal()"><div class="in">
     <div class="row" style="justify-content:space-between"><h3 style="font-size:22px">Asignar a ${esc(p.name)}</h3><button class="reset" onclick="closeModal()">Cerrar</button></div>
     <p class="muted tiny">Sugeridas primero según su foco: ${esc(p.obj)}</p>
-    <div class="tiny muted" style="margin:6px 0">Mensaje opcional para tu paciente ${isFree() ? `<span class="pill" style="background:#f3eee3;color:var(--mute)">${LOCK} Pro</span>` : ""}</div>
+    <div class="tiny muted" style="margin:6px 0">Mensaje opcional para tu usuario ${isFree() ? `<span class="pill" style="background:#f3eee3;color:var(--mute)">${LOCK} Pro</span>` : ""}</div>
     <textarea id="as-note" class="notes" style="min-height:60px" ${isFree() ? "disabled" : ""} placeholder="${isFree() ? "Con Pro puedes acompañar cada tarea con un mensaje tuyo." : "Ej: Hazla con calma, la conversamos el jueves."}"></textarea>
     <div style="margin-top:10px">${[...LIB].sort((a, b) => (actLocked(a.id) - actLocked(b.id)) || ((b.obj.includes(p.obj)) - (a.obj.includes(p.obj)))).map(a => { const T = TYPES[a.type]; const lk = actLocked(a.id); return `<div class="assigned" style="padding:10px 0;${lk ? "opacity:.6" : ""}"><span style="width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:${T.bg};color:${T.c}">${T.i}</span><div style="flex:1"><b>${esc(a.t)}</b>${a.obj.includes(p.obj) ? ` <span class="pill">Sugerida</span>` : ""}<div class="tiny muted">${a.type} · ${a.min} min · ${a.obj.join(", ")}</div></div>${lk ? `<button class="btn sm ghost" onclick="upgradeModal()">${LOCK} Pro</button>` : `<button class="btn sm" onclick="doAssign('${pid}','${a.id}')">Asignar</button>`}</div>`; }).join("")}</div>
   </div></div>`;
@@ -1543,17 +1543,17 @@ function proBiblioteca() {
   const f = S.libFilter;
   const list = LIB.filter(a => f === "Todos" || a.obj.includes(f));
   const nLocked = LIB.filter(a => actLocked(a.id)).length;
-  return `<h2 style="font-size:28px">Biblioteca curada</h2><p class="muted" style="margin:4px 0 0">Actividades diseñadas con arteterapeutas y facilitadores. Puedes asignarlas desde la ficha de cada paciente.</p>
+  return `<h2 style="font-size:28px">Biblioteca curada</h2><p class="muted" style="margin:4px 0 0">Actividades diseñadas con arteterapeutas y facilitadores. Puedes asignarlas desde la ficha de cada usuario.</p>
   ${isFree() ? `<div class="upsell" style="margin-top:14px"><div style="flex:1"><b>Tienes 4 actividades básicas. Hay ${nLocked} más esperándote.</b><div class="tiny" style="opacity:.85">Pro incluye la biblioteca completa y nuevas actividades cada mes, para duelo, soledad, identidad y más.</div></div><button class="btn" style="background:#fff;color:var(--ink)" onclick="upgradeModal()">Desbloquear todo</button></div>` : ""}
   <div class="filters">${OBJS.map(o => `<button class="${o === f ? "on" : ""}" onclick="S.libFilter='${o}';render()">${o}</button>`).join("")}</div>
   <div class="lib">${list.map(a => { const T = TYPES[a.type]; const lk = actLocked(a.id); return `<div class="card act ${lk ? "act-locked" : ""}" ${lk ? `onclick="upgradeModal()" style="cursor:pointer"` : ""}><span class="typ" style="color:${T.c}">${T.i} ${a.type} · ${a.min} min ${lk ? `<span style="float:right;color:var(--ink)">${LOCK} Pro</span>` : ""}</span><h4>${esc(a.t)}</h4><div class="muted" style="font-size:14px">${esc(a.d)}</div><div style="margin-top:auto;padding-top:6px">${a.obj.map(o => `<span class="chip">${o}</span>`).join("")}</div></div>`; }).join("")}</div>`;
 }
 function proInvitar() {
   const link = location.href.split('#')[0] + '#registro';
-  const msg = `Hola, te quiero invitar a No Me Olvides, una app de bienestar creativo que vamos a usar como complemento entre sesiones. Es gratis para ti mientras estemos trabajando juntos. Crea tu cuenta en ${link} con la opción "Soy paciente" e ingresa mi código: ${S.pro.code}`;
+  const msg = `Hola, te quiero invitar a No Me Olvides, una app de bienestar creativo que vamos a usar como complemento entre sesiones. Es gratis para ti mientras estemos trabajando juntos. Crea tu cuenta en ${link} con la opción "Soy usuario" e ingresa mi código: ${S.pro.code}`;
   const pl = PLANS[S.pro.plan], full = S.patients.length >= pl.cupo;
-  return `<h2 style="font-size:28px">Invitar pacientes</h2><p class="muted">Tus pacientes entran gratis con tu código mientras estén en tratamiento contigo. Ellos nunca pagan por tu plan.</p>
-  ${full && isFree() ? `<div class="upsell" style="margin-top:14px"><div style="flex:1"><b>Llegaste al máximo del plan Gratis (3 pacientes).</b><div class="tiny" style="opacity:.85">Puedes seguir invitando, pero los nuevos quedarán esperando cupo hasta que mejores tu plan.</div></div><button class="btn" style="background:#fff;color:var(--ink)" onclick="upgradeModal()">Mejorar a Pro</button></div>` : ""}
+  return `<h2 style="font-size:28px">Invitar usuarios</h2><p class="muted">Tus usuarios entran gratis con tu código mientras participen del programa contigo. Ellos nunca pagan por tu plan.</p>
+  ${full && isFree() ? `<div class="upsell" style="margin-top:14px"><div style="flex:1"><b>Llegaste al máximo del plan Gratis (3 usuarios).</b><div class="tiny" style="opacity:.85">Puedes seguir invitando, pero los nuevos quedarán esperando cupo hasta que mejores tu plan.</div></div><button class="btn" style="background:#fff;color:var(--ink)" onclick="upgradeModal()">Mejorar a Pro</button></div>` : ""}
   <div class="card" style="padding:24px;margin-top:14px">
     <div class="tiny muted" style="margin-bottom:8px">Tu código</div>
     <div class="codebox">${S.pro.code}</div>
@@ -1561,19 +1561,19 @@ function proInvitar() {
     <textarea class="notes" id="inv-msg" style="min-height:96px">${esc(msg)}</textarea>
     <div class="row" style="margin-top:10px"><button class="btn" onclick="copyInv()">Copiar mensaje</button><span class="tiny muted">${isFree() ? `${Math.min(S.patients.length, 3)} de 3 cupos usados` : `${S.patients.length} de ${pl.cupo === 999 ? "ilimitados" : pl.cupo} cupos usados`}</span></div>
   </div>
-  <div class="card" style="padding:20px;margin-top:16px"><h3 style="font-size:18px;margin-bottom:6px">Qué ve tu paciente al entrar</h3>
+  <div class="card" style="padding:20px;margin-top:16px"><h3 style="font-size:18px;margin-bottom:6px">Qué ve tu usuario al entrar</h3>
     <ol class="steps"><li>Ingresa tu código y queda vinculado a tu consulta.</li><li>Decide qué compartir contigo (check-ins, actividades, reflexiones). Puede cambiarlo cuando quiera.</li><li>Hace un test corto de perfil creativo y recibe sus primeras actividades.</li></ol>
     <div class="tiny muted">Link de registro: <code>${esc(location.href.split('#')[0] + '#registro')}</code></div></div>`;
 }
 function proEquipo() {
   const team = [[S.pro.name, S.patients.length, Math.round(avg(S.patients.map(adherence)))], ["Ps. Andrés Vidal", 14, 64], ["Ps. Fernanda Soto", 9, 78], ["Ps. Rodrigo Pinto", 11, 58], ["T.O. Daniela Ríos", 7, 82]];
-  return `<h2 style="font-size:28px">Equipo del centro</h2><p class="muted">Datos agregados y anónimos. Ningún profesional ve los pacientes de otro.</p>
-  <div class="kpis" style="margin-top:14px"><div class="card kpi"><div class="v">5</div><div class="l">Profesionales</div></div><div class="card kpi"><div class="v">47</div><div class="l">Pacientes activos</div></div><div class="card kpi"><div class="v">70%</div><div class="l">Adherencia promedio</div></div><div class="card kpi"><div class="v">1</div><div class="l">Taller del trimestre (dic)</div></div></div>
-  <div class="card" style="margin-top:16px"><table><thead><tr><th>Profesional</th><th>Pacientes</th><th>Adherencia de sus pacientes</th></tr></thead><tbody>${team.map(([n, k, a]) => `<tr><td><b>${n}</b></td><td>${k}</td><td><div class="bar" style="width:160px"><i style="width:${a}%"></i></div><div class="tiny muted">${a}%</div></td></tr>`).join("")}</tbody></table></div>`;
+  return `<h2 style="font-size:28px">Equipo del centro</h2><p class="muted">Datos agregados y anónimos. Ningún profesional ve los usuarios de otro.</p>
+  <div class="kpis" style="margin-top:14px"><div class="card kpi"><div class="v">5</div><div class="l">Profesionales</div></div><div class="card kpi"><div class="v">47</div><div class="l">Usuarios activos</div></div><div class="card kpi"><div class="v">70%</div><div class="l">Constancia promedio</div></div><div class="card kpi"><div class="v">1</div><div class="l">Taller del trimestre (dic)</div></div></div>
+  <div class="card" style="margin-top:16px"><table><thead><tr><th>Profesional</th><th>Usuarios</th><th>Constancia de sus usuarios</th></tr></thead><tbody>${team.map(([n, k, a]) => `<tr><td><b>${n}</b></td><td>${k}</td><td><div class="bar" style="width:160px"><i style="width:${a}%"></i></div><div class="tiny muted">${a}%</div></td></tr>`).join("")}</tbody></table></div>`;
 }
 function copyInv() { const v = $("#inv-msg").value; try { navigator.clipboard.writeText(v).then(() => toast("Mensaje copiado"), () => toast("No se pudo copiar. Selecciónalo y cópialo a mano.")); } catch (e) { toast("No se pudo copiar. Selecciónalo y cópialo a mano."); } }
 
-/* ---------- App paciente ---------- */
+/* ---------- App usuario ---------- */
 function vApp() {
   const me = ME(), a = S.app, c = a.consent;
   if (!a.onboarded) return `<div class="card pac-onb">${appOnboarding()}</div>`;
@@ -1620,7 +1620,7 @@ function appOnboarding() {
     <div style="text-align:left" class="tiny muted">Código de tu psicólogo/a</div>
     <input id="code" class="a-in" value="${S.pro.code}" style="text-align:center;font-size:20px;letter-spacing:.08em;margin-top:6px">
     <button class="a-btn" onclick="checkCode()">Continuar</button>
-    <p class="tiny muted" style="margin-top:12px">Incluido sin costo mientras estés en tratamiento.</p></div>`;
+    <p class="tiny muted" style="margin-top:12px">Incluido sin costo mientras participes del programa.</p></div>`;
   if (st === 1) {
     const c = a.consent;
     const t = (k, title, desc) => `<div class="tog"><div><b style="font-size:14px">${title}</b><div class="tiny muted">${desc}</div></div><button class="sw ${c[k] ? "on" : ""}" aria-pressed="${c[k]}" aria-label="${title}" onclick="S.app.consent.${k}=!S.app.consent.${k};render()"></button></div>`;
@@ -1867,22 +1867,22 @@ function lpCentros() {
         <li><b>Diseña actividades</b> de escritura, arte, lectura, música o cuerpo para la biblioteca.</li>
         <li><b>Guía talleres y círculos</b> presenciales u online para la comunidad.</li>
         <li><b>Valida el programa</b> con tu mirada clínica y ayúdanos a hacerlo más seguro.</li>
-        <li><b>Usa No Me Olvides</b> con tus propios pacientes desde el primer día.</li>
+        <li><b>Usa No Me Olvides</b> con tus propios usuarios desde el primer día.</li>
       </ul>` : `
       <span class="lp-pill">para clínicas y centros de salud</span>
       <h2 class="lp-display">¿Tienes un centro de salud?</h2>
       <p>Llevamos No Me Olvides a todo tu equipo, con una propuesta a la medida de tu centro.</p>
       <ul class="lp-ent-list">
-        <li><b>Panel del equipo</b> para coordinar a todos tus profesionales y sus pacientes.</li>
+        <li><b>Panel del equipo</b> para coordinar a todos tus profesionales y sus usuarios.</li>
         <li><b>Reportes anónimos</b> de uso y bienestar para mostrar el impacto del programa.</li>
         <li><b>Implementación acompañada</b>, capacitación y un taller presencial para el equipo.</li>
         <li><b>Propuesta a la medida</b> según el tamaño de tu equipo, con facturación para instituciones.</li>
-        <li><b>Material listo</b> para presentar el programa a tus pacientes.</li>
+        <li><b>Material listo</b> para presentar el programa a tus usuarios.</li>
       </ul>`;
   const fields = col ? `
           <label>Nombre y apellido*<input name="nombre" maxlength="80" required autocomplete="name"></label>
           <label>Profesión o especialidad*<select name="profesion" required><option value="">Selecciona</option>${opt(["Psicólogo/a", "Psiquiatra", "Terapeuta ocupacional", "Arteterapeuta", "Musicoterapeuta", "Escritor/a o tallerista", "Otra"])}</select></label>
-          <label class="full">¿Cómo te gustaría colaborar?*<select name="modo" required><option value="">Selecciona</option>${opt(["Usar No Me Olvides con mis pacientes", "Crear actividades para la biblioteca", "Guiar talleres o círculos", "Validar el programa como asesor/a", "Otra forma"])}</select></label>` : `
+          <label class="full">¿Cómo te gustaría colaborar?*<select name="modo" required><option value="">Selecciona</option>${opt(["Usar No Me Olvides con mis usuarios", "Crear actividades para la biblioteca", "Guiar talleres o círculos", "Validar el programa como asesor/a", "Otra forma"])}</select></label>` : `
           <label>Nombre y apellido*<input name="nombre" maxlength="80" required autocomplete="name"></label>
           <label>Cargo<input name="cargo" maxlength="80" placeholder="Ej: directora clínica" autocomplete="organization-title"></label>
           <label class="full">Nombre del centro*<input name="centro" maxlength="120" required autocomplete="organization"></label>
@@ -1902,7 +1902,7 @@ function lpCentros() {
           <label>Ciudad o comuna<input name="ciudad" maxlength="80"></label>
           <label>Correo*<input name="email" type="email" maxlength="120" required autocomplete="email"></label>
           <label>Teléfono<input name="telefono" type="tel" maxlength="30" autocomplete="tel"></label>
-          <label class="full">${col ? "Cuéntanos de ti" : "¿Qué te gustaría lograr?"}<textarea name="mensaje" rows="3" maxlength="1000" placeholder="${col ? "Tu experiencia, enfoque o ideas para la comunidad" : "Cuéntanos sobre tu centro y tus pacientes"}"></textarea></label>
+          <label class="full">${col ? "Cuéntanos de ti" : "¿Qué te gustaría lograr?"}<textarea name="mensaje" rows="3" maxlength="1000" placeholder="${col ? "Tu experiencia, enfoque o ideas para la comunidad" : "Cuéntanos sobre tu centro y tus usuarios"}"></textarea></label>
           <input name="web" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
           <label class="full lp-ent-ck"><input type="checkbox" name="ok" required> Acepto que el equipo de No Me Olvides me contacte por esta solicitud.</label>
         </div>
